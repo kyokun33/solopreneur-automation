@@ -1,0 +1,29 @@
+# 고고플랙스 Disclaimer Gate V2.0 - Figma Component Specification
+
+## 📐 1. 디자인 원칙 및 목표
+*   **원칙:** Apple-style Minimalist UI/UX Designer Rules 준수 (Deep Charcoal `#1D1D1F`, Tech Blue `#0066CC` 포인트 사용).
+*   **목표:** 법적 고지(Disclaimer)를 **'불안감 해소 및 신뢰 구축 과정'**으로 포장하여, 필수적으로 다음 단계로 진입하도록 유도한다.
+*   **톤앤매너:** 위엄 있고 전문적이지만, 문턱이 낮아지는 느낌 (Too Legal $\rightarrow$ Trustworthy).
+
+## 🖥️ 2. 핵심 컴포넌트 정의 및 스펙
+
+| 컴포넌트 이름 | 유형 | 상태 (States) | 레이블/주요 요소 | CSS/Interaction Spec |
+| :--- | :--- | :--- | :--- | :--- |
+| **[C-01] Primary Gate Container** | Section/Wrapper | Active, Error, Success | 헤드라인(H2), 설명 텍스트 (P), 법적 고지 섹션(Accordion) | 배경: `#FFFFFF` / Padding: Vertical 64px. 전체를 감싸는 블러 효과 적용 여부 검토 필요. |
+| **[C-02] 필수 동의 체크박스** | Input/Widget | Unchecked, Checked (Primary), Disabled | `I agree that...` 문구와 함께 배치됨. | ✅ 체크 시: 배경색이 미세하게 `#E6F7FF`로 변하고, CTA 버튼 활성화 (`opacity: 1`). |
+| **[C-03] CTA 버튼** | Button | Default (Disabled), Enabled (Primary), Loading, Error | 예시 카피: '위험 진단 및 손실 방지 계획 수립하기' (이득 기반) | `border-radius: 12px`. `transition: all 0.3s ease-in-out`. Disabled 상태에서는 `#BCC6D4`로 비활성화. |
+| **[C-04] 경고/에러 메시지** | Alert Box | System Error, User Attempt Fail | "진행할 수 없습니다.", "이용 약관을 위반하셨습니다." | 배경: 연한 주황색 (`#FFF3CD`). 아이콘: ⚠️ (경고). 사용자에게 즉각적인 행동 수정 요구. |
+| **[C-05] 법적 고지 아코디언** | Interactive List | Collapsed, Expanded | 이용약관(TOS), 개인정보 처리 방침(Privacy Policy) | 기본적으로 접혀있으며, 필수 동의에 관련된 항목만 펼치기 쉽도록 디자인. 탭 전환 시 부드러운 애니메이션 적용 (`transform: translateY`). |
+
+## 🌐 3. 인터랙션 플로우 다이어그램 (UX Logic)
+*   **Entry:** Funnel 진입 $\rightarrow$ Gate Load (C-01 Display).
+*   **Success Path (Optimal):** `[C-05]` 내용 확인 $\rightarrow$ 사용자가 동의 체크박스 클릭 (`C-02`) $\rightarrow$ CTA 활성화 $\rightarrow$ 다음 단계로 이동.
+*   **Failure/Edge Case Path 1: API 호출 실패 시 (Critical)**
+    *   **트리거:** 백엔드에서 `API_CALL_FAILED` 응답 수신.
+    *   **UI:** `[C-04] System Error` 컴포넌트 표시. 헤드라인 변경: "시스템 연결 오류가 발생했습니다."
+    *   **액션:** 에러 코드 및 상세 메시지(`Error Code: 503`)를 작게 명시하고, **재시도 버튼**과 **고객 지원 연락처**를 동시에 제공한다. (사용자 이탈 방지 초점)
+*   **Failure/Edge Case Path 2: 사용자가 동의 건너뛰기 시도 (Hard Stop)**
+    *   **트리거:** CTA 클릭 직전, 체크박스가 비활성화 상태이거나 필수 고지 영역을 스크롤하여 무시하려는 행동 감지.
+    *   **UI:** `[C-04] User Attempt Fail` 컴포넌트를 Full Overlay (모달 형태)로 띄운다.
+    *   **메시지:** "잠재적 손실 회피 계획을 수립하려면, 이용약관과 리스크 고지를 확인하는 것이 필수입니다." (직접적인 공포 자극 메시지 사용).
+    *   **액션:** 이 모달은 **'닫기(X)' 버튼이 비활성화**되어야 하며, 오직 '다시 읽어보기' 또는 '동의하기'를 통해만 다음 단계 진입이 가능하다.
