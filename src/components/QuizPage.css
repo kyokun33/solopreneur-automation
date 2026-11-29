@@ -1,0 +1,102 @@
+/* Critical Alert Funnel Page Styling */
+:root {
+  --color-text-default: #1D1D1F;
+  --color-loss-warning: #CC3333; /* Red Accent for Loss/Danger */
+  --color-alert: #FF0000;       /* Pure Red for Action/Urgency */
+  --color-background: #FFFFFF;
+}
+
+.quiz-container {
+    max-width: 800px;
+    margin: 4rem auto;
+    padding: 2rem;
+    text-align: center;
+    font-family: 'Inter', sans-serif; /* Self-RAG 원칙 준수 */
+}
+
+h1 {
+    color: var(--color-loss-warning);
+    font-size: 2.5rem;
+    margin-bottom: 0.5rem;
+}
+
+.sub-text {
+    color: #6c757d;
+    margin-bottom: 3rem;
+}
+
+/* Question Card - 위기감을 주는 디자인 */
+.question-card {
+    background-color: #fff8f8; /* 경고 분위기의 배경 */
+    border: 2px solid var(--color-loss-warning);
+    padding: 25px;
+    margin-bottom: 30px;
+    text-align: left;
+}
+
+.question-card h2 {
+    font-size: 1.7rem;
+    color: var(--color-text-default);
+    border-left: 4px solid var(--color-alert);
+    padding-left: 15px;
+    margin-bottom: 20px;
+}
+
+/* Options List */
+.options-list {
+    list-style: none;
+    padding: 0;
+}
+
+.option-item {
+    background: #f9f9f9;
+    border: 1px solid #ccc;
+    padding: 15px;
+    margin-bottom: 12px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    text-align: left;
+}
+
+/* 선택된 옵션 강조 (Critical Alert) */
+.option-item:hover {
+    background-color: #ffe6e6; /* Light red hover */
+    border-color: var(--color-loss-warning);
+}
+
+.option-item.selected {
+    background-color: var(--color-alert); 
+    color: white;
+    font-weight: bold;
+    border-color: var(--color-alert);
+    box-shadow: 0 4px 12px rgba(255, 0, 0, 0.3); /* 강한 그림자 */
+}
+
+/* Action Buttons */
+.quiz-actions {
+    margin-top: 40px;
+    padding-top: 20px;
+    border-top: 1px dashed #ccc;
+}
+
+.action-btn {
+    padding: 15px 30px;
+    font-size: 1rem;
+    cursor: pointer;
+    transition: background-color 0.3s ease, transform 0.1s;
+    border: none;
+    border-radius: 12px; /* Self-RAG 원칙 */
+}
+
+/* 제출 버튼 스타일 (가장 중요한 CTA) */
+.action-btn.submit {
+    background-color: var(--color-alert);
+    color: white;
+    font-weight: bold;
+    padding: 18px 40px; /* 충분한 여백 확보 */
+}
+
+.action-btn:disabled {
+    background-color: #ccc;
+    cursor: not-allowed;
+}
