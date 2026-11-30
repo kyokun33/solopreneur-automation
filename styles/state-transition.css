@@ -1,0 +1,56 @@
+/* 🚨 Loss Scorecard State Transition & Animation Stylesheet */
+
+/* --- General Variables & Principles --- */
+:root {
+  --color-primary-bg: #FFFFFF; /* Pure White */
+  --color-secondary-bg: #F5F5F7; /* Light Gray Card */
+  --color-text-deep: #1D1D1F; /* Deep Charcoal Text */
+  --color-loss-red: #CC3333; /* Warning Red (Loss Accent) */
+  --color-tech-blue: #0066CC; /* Primary Accent (Trust/CTA) */
+}
+
+/* ------------------------------ */
+/* --- 1. State Transitions & Visual Hierarchy --- */
+/* ------------------------------ */
+
+/* 초기 상태 - 신뢰 기반의 부드러운 진입 (Initial -> Progressing) */
+.state-initial {
+    border: none;
+    transition: all 0.5s ease-out; /* 부드러운 변화 */
+}
+
+/* 진행 중 상태 - 경고색 도입 및 속도 증가 유도 (Progressing) */
+.state-progressing {
+    background-color: rgba(255, 165, 0, 0.05); /* 미세한 주황 오버레이 */
+    border-left: 4px solid #FF9933; /* 경고색 강조 라인 */
+}
+
+/* 위기 상태 - 공포 극대화 및 즉각적 행동 유도 (CRITICAL) */
+.state-critical {
+    background-color: rgba(204, 51, 51, 0.08); /* Red Glitch 배경 */
+    animation: pulse 1.5s infinite alternate; /* 지속적인 시각적 압박 */
+}
+
+/* ------------------------------ */
+/* --- 2. Advanced Effects (Glitch & Pulse) --- */
+/* ------------------------------ */
+
+/* 핵심 글리치 효과 클래스 */
+.glitch-active {
+    position: relative;
+    animation: glitch-anim 1s linear infinite alternate; /* 애니메이션 반복 */
+}
+
+@keyframes glitch-anim {
+    0% { transform: translate(0); text-shadow: none; }
+    20% { transform: translate(-4px, 4px); text-shadow: -2px 2px #ff00cc, 3px -1px #00ffff; } /* Glitch color */
+    50% { transform: translate(3px, -2px); text-shadow: 3px 2px #ff00cc, -1px 3px #00ffff; }
+    80% { transform: translate(-2px, 1px); text-shadow: none; }
+    100% { transform: translate(0); }
+}
+
+/* 지속적인 맥박 효과 (Pulse) */
+@keyframes pulse {
+    from { box-shadow: 0 0 30px rgba(204, 51, 51, 0.6); opacity: 0.98; }
+    to { box-shadow: 0 0 60px rgba(204, 51, 51, 0.9); opacity: 1; }
+}
