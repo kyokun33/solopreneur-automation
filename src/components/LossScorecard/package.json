@@ -1,0 +1,9 @@
+{
+  "dependencies": {
+    "@testing-library/react-hooks": "^8.0.1",
+    "jest": "^30.5.2",
+    "react-hooks": "^1.0.1",
+    "ts-jest": "^29.4.15",
+    "typescript": "^7.0.2"
+  }
+}
