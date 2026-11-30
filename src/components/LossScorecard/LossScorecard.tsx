@@ -1,98 +1,63 @@
-/**
- * @description Loss Scorecard MVP 컴포넌트 (React/TSX)
- * FunnelGateway V3.0 Spec을 기반으로 구현되었습니다.
- */
-import React, { useState } from 'react';
-import { useLossCalculator } from './useLossCalculator';
+import React, { useState, useEffect } from 'react';
+// Mock API Call for initial testing
+const useCalculateLoss = () => {
+    const [lossState, setLossState] = useState({ status: 'INITIAL', score: 0 });
 
-// 🚨 법적 리스크 경고 토큰 정의
-const LOSS_ACCENT = '#CC3333';
+    useEffect(() => {
+        // Simulate fetching data from the backend /api/v1/calculate_loss endpoint
+        setTimeout(() => {
+            // Mock successful state transition to PROGRESSING after delay
+            setLossState({ status: 'PROGRESSING', score: Math.floor(Math.random() * 500) });
+        }, 1500);
+    }, []);
 
-export const LossScorecard: React.FC = () => {
-    // 초기 로직 상태값 설정
-    const initialData = { totalRiskAmount: 0, accumulatedTimeHours: 0 };
-    const { data, handleUserInput, resetCalculator } = useLossCalculator(initialData);
+    return lossState;
+};
 
-    const [inputState, setInputState] = useState<'데이터 미확인' | '위험 노출' | null>(null);
+interface LossScoreCardProps {
+    // Initial parameters passed from the parent component (e.g., user input duration/risk)
+    initialData: { hoursWorked: number, riskFactor: number };
+}
 
-    // 사용자 입력 시뮬레이션 핸들러
-    const handleSimulateLoss = (type: '데이터 미확인' | '위험 노출') => {
-        setInputState(type === inputState ? null : type); // 토글 기능 구현
-        handleUserInput(type);
-    };
+const LossScorecard: React.FC<LossScoreCardProps> = ({ initialData }) => {
+    const lossState = useCalculateLoss(); // Use the mock hook for now
+
+    // Derived state logic based on current score/status
+    const isCritical = lossState.score > 800;
+    const displayStatus = isCritical ? '⚠️ CRITICAL' : (lossState.status === 'PROGRESSING' ? '🚨 WARNING' : '🟢 INITIAL');
 
     return (
-        <div className="loss-scorecard-container" style={{ 
-            border: `2px solid ${LOSS_ACCENT}`, 
-            padding: '30px', 
-            borderRadius: '16px', 
-            backgroundColor: '#FFFBEB' // 미세하게 경고색을 가미한 배경
-        }}>
-            <h2 style={{ color: LOSS_ACCENT, marginBottom: '20px' }}>⚠️ 당신의 현재 법적 리스크 점수</h2>
-            
-            {/* 1. 핵심 손실 카운터 위젯 (Loss Counter Widget) */}
-            <div className="loss-widget" style={{ textAlign: 'center', padding: '20px', borderBottom: `1px solid ${LOSS_ACCENT}`, marginBottom: '30px' }}>
-                <h3 style={{ fontSize: '1.2rem', color: '#555' }}>총 누적 예상 비용</h3>
-                {/* 금액 표시 - Loss Accent 적용 */}
-                <div style={{ fontSize: '3.5rem', fontWeight: '700', color: LOSS_ACCENT, transition: 'color 0.3s' }}>
-                    ${data.totalRiskAmount.toLocaleString()}
-                </div>
+        <div className={`loss-scorecard ${isCritical ? 'critical-bg' : ''}`}>
+            <h2 className="headline">당신의 예상 손실 점수</h2>
+            <p className={`status-${displayStatus.toLowerCase()}`}>{displayStatus}</p>
 
-                <h3 style={{ fontSize: '1.2rem', color: '#555', marginTop: '10px' }}>누적 시간 손실 (추정)</h3>
-                 {/* 시간 표시 - Loss Accent 적용 */}
-                <div style={{ fontSize: '2.5rem', fontWeight: '700', color: LOSS_ACCENT, transition: 'color 0.3s' }}>
-                    {data.accumulatedTimeHours} hrs
+            {/* 1. Core Gauge Component */}
+            <div className="gauge-container">
+                <div className={`gauge-fill ${isCritical ? 'critical' : ''}`} style={{ width: `${Math.min(lossState.score, 1000) / 10}%` }}></div>
+                <span className="current-score">{lossState.score.toLocaleString()}</span>
+                <span className="unit">점</span>
+            </div>
+
+            {/* 2. Breakdown Chart Placeholder */}
+            <div className="breakdown-section">
+                <h3>손실 breakdown (시간 vs 리스크)</h3>
+                <div className="chart-placeholder" role="figure">
+                    {/* Future implementation: <PieChart data={...} /> */}
+                    [차트 구현 예정] 시각적 손실 분포 분석
                 </div>
             </div>
 
-            {/* 2. 시뮬레이션 컨트롤 (User Interaction Point) */}
-            <div className="simulation-controls" style={{ display: 'flex', gap: '15px', justifyContent: 'space-around', marginBottom: '40px' }}>
-                <button 
-                    onClick={() => handleSimulateLoss('데이터 미확인')}
-                    style={buttonStyle(inputState === '데이터 미확인')}
-                    aria-label="데이터 미확인 시뮬레이션"
-                >
-                    데이터 미확인 (Low Risk)
-                </button>
-                <button 
-                    onClick={() => handleSimulateLoss('위험 노출')}
-                    style={buttonStyle(inputState === '위험 노출')}
-                    aria-label="위험 노출 시뮬레이션"
-                >
-                    🚨 위험 노출 (High Risk)
-                </button>
-            </div>
+            {/* 3. Call to Action (CTA) - State Dependent */}
+            <button className={`cta-button ${isCritical ? 'danger' : ''}`} disabled>
+                {lossState.status === 'CRITICAL' ? "즉시 방어 플랜 가입하기" : "상세 진단 보고서 받기"}
+            </button>
 
-            {/* 3. CTA 영역 */}
-            <div style={{ textAlign: 'center' }}>
-                 <button 
-                    onClick={resetCalculator}
-                    style={{ background: '#ddd', color: '#555', padding: '10px 20px', borderRadius: '8px', border: 'none', cursor: 'pointer' }}
-                >
-                    ⚠️ 시뮬레이션 초기화
-                </button>
+            {/* Hidden debug/log element */}
+            <div style={{ marginTop: '20px', fontSize: '0.8rem', color: '#666' }}>
+                Current Status: {lossState.status} | Score: {lossState.score}
             </div>
-
-            <style jsx global>{`
-                .loss-scorecard-container {
-                    font-family: Inter, Pretendard, sans-serif;
-                }
-                .simulation-controls button {
-                    padding: 12px 25px;
-                    border-radius: 12px; /* Squircles 적용 */
-                    font-weight: 600;
-                    cursor: pointer;
-                    transition: background-color 0.3s, transform 0.1s;
-                    min-width: 200px;
-                }
-            `}</style>
         </div>
     );
 };
 
-// 동적 스타일링 함수 (버튼 활성화/비활성화)
-const buttonStyle = (isActive: boolean) => ({
-    backgroundColor: isActive ? 'rgba(204, 51, 51, 0.1)' : '#E0F7FA', // Active background slightly red tint
-    color: isActive ? 'inherit' : '#333',
-    border: `1px solid ${isActive ? '#CC3333' : '#B2EBF2'}`,
-});
+export default LossScorecard;
