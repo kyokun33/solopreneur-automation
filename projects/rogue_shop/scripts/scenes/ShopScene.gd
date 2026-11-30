@@ -30,7 +30,6 @@ func _ready() -> void:
 	ambient.setup("shop")
 	add_child(ambient)
 
-	# Hero shadow + 8-dir SD animator (proportioned to 2D shop tiles!)
 	var shadow := ColorRect.new()
 	shadow.size = Vector2(52, 14)
 	shadow.position = Vector2(-26, -6)
@@ -42,7 +41,6 @@ func _ready() -> void:
 	hero_anim.scale = Vector2(0.88, 0.88)
 	hero_node.add_child(hero_anim)
 
-	# Ambient torches in shop
 	for pos in [Vector2(445, 130), Vector2(730, 130), Vector2(1165, 145)]:
 		var t := AnimatedSprite2D.new()
 		t.set_script(PixelFxScript)
@@ -57,6 +55,7 @@ func _ready() -> void:
 			GameState.add_gold(-150)
 			GameState.hero_atk += 5
 			SfxManager.play_levelup()
+			SaveSystem.save_game()
 			log_label.text = "⚔️ 주인공 공격력 상승! (현재 ATK: %d)" % GameState.hero_atk
 		else:
 			log_label.text = "골드가 부족합니다! (필요: 150G)"
@@ -66,11 +65,13 @@ func _ready() -> void:
 			GameState.add_gold(-120)
 			GameState.hero_max_hp += 25
 			SfxManager.play_levelup()
+			SaveSystem.save_game()
 			log_label.text = "❤️ 주인공 최대체력 상승! (현재 HP: %d)" % GameState.hero_max_hp
 		else:
 			log_label.text = "골드가 부족합니다! (필요: 120G)"
 	)
 	EventBus.inventory_changed.connect(_refresh_ui)
+	EventBus.log_message.connect(func(msg: String): log_label.text = msg)
 	_refresh_ui()
 
 func _process(delta: float) -> void:
@@ -82,7 +83,6 @@ func _process(delta: float) -> void:
 		if hero_node.position.x > 1060.0 and hero_node.position.y > 435.0:
 			EventBus.scene_requested.emit("dungeon")
 	hero_anim.update_move(dir, delta)
-	# Subtle Dave-the-Diver parallax background shift!
 	var offset_from_center := (hero_node.position - Vector2(640, 360)) * -0.025
 	bg_sprite.position = Vector2(640, 360) + offset_from_center
 
@@ -100,6 +100,17 @@ func _refresh_ui() -> void:
 			if item.get("mutant", false):
 				lbl.add_theme_color_override("font_color", Color(1.0, 0.88, 0.25))
 			shelf_list.add_child(lbl)
+
+	if not GameState.unidentified_pots.is_empty():
+		var pbtn := Button.new()
+		pbtn.text = "🏺 미확인 항아리 즉시 감정 (%d개 보유)" % GameState.unidentified_pots.size()
+		pbtn.add_theme_color_override("font_color", Color(1.0, 0.9, 0.35))
+		pbtn.pressed.connect(func():
+			var msg := GameState.appraise_pot(0)
+			if msg != "":
+				log_label.text = msg
+		)
+		shelf_list.add_child(pbtn)
 
 	for c in stock_list.get_children():
 		c.queue_free()

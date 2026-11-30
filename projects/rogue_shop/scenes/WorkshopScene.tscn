@@ -15,7 +15,7 @@ layer = 6
 
 [node name="BottomBar" type="HBoxContainer" parent="HUD"]
 offset_left = 20.0
-offset_top = 450.0
+offset_top = 430.0
 offset_right = 1260.0
 offset_bottom = 708.0
 theme_override_constants/separation = 14
@@ -30,14 +30,19 @@ theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="HUD/BottomBar/LeftPanel/VBox"]
 layout_mode = 2
-text = "⚒️ 대장간 & 연금술 제작 (숙련도 Lv 상승 시 상위 레시피 해금!)"
+text = "⚒️ 대장간 · 시렌 감정 & 합성의 솥"
 
 [node name="MatLabel" type="Label" parent="HUD/BottomBar/LeftPanel/VBox"]
 layout_mode = 2
 text = "재료 로딩 중..."
 
-[node name="RecipeList" type="VBoxContainer" parent="HUD/BottomBar/LeftPanel/VBox"]
+[node name="Scroll" type="ScrollContainer" parent="HUD/BottomBar/LeftPanel/VBox"]
 layout_mode = 2
+size_flags_vertical = 3
+
+[node name="RecipeList" type="VBoxContainer" parent="HUD/BottomBar/LeftPanel/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
 [node name="RightPanel" type="PanelContainer" parent="HUD/BottomBar"]
@@ -50,10 +55,15 @@ theme_override_constants/separation = 6
 
 [node name="Title" type="Label" parent="HUD/BottomBar/RightPanel/VBox"]
 layout_mode = 2
-text = "🐾 몬스터 조련장 (25% 확률 ★황금 변이 동료 각성!)"
+text = "🐾 성검전설 전직 · 빛/어둠 동료 조련 & 파티 편성"
 
-[node name="MonsterList" type="VBoxContainer" parent="HUD/BottomBar/RightPanel/VBox"]
+[node name="Scroll" type="ScrollContainer" parent="HUD/BottomBar/RightPanel/VBox"]
 layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MonsterList" type="VBoxContainer" parent="HUD/BottomBar/RightPanel/VBox/Scroll"]
+layout_mode = 2
+size_flags_horizontal = 3
 theme_override_constants/separation = 4
 
 [node name="StatusLabel" type="Label" parent="HUD/BottomBar/RightPanel/VBox"]

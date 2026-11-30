@@ -1,6 +1,11 @@
 extends Node
 
 var sample_rate: float = 22050.0
+var muted: bool = false
+
+func toggle_mute() -> bool:
+	muted = not muted
+	return muted
 
 func play_slash() -> void:
 	_play_tone(520.0, 180.0, 0.10, -10.0)
@@ -17,7 +22,21 @@ func play_capture() -> void:
 func play_levelup() -> void:
 	_play_tone(523.0, 1046.0, 0.25, -8.0)
 
+func play_ring_tick() -> void:
+	_play_tone(720.0, 880.0, 0.06, -12.0)
+
+func play_charge_ready() -> void:
+	_play_tone(660.0, 1320.0, 0.16, -9.0)
+
+func play_jackpot() -> void:
+	_play_tone(587.0, 1174.0, 0.22, -7.0)
+	get_tree().create_timer(0.12).timeout.connect(func():
+		_play_tone(880.0, 1760.0, 0.28, -7.0)
+	)
+
 func _play_tone(freq_start: float, freq_end: float, duration: float, db: float) -> void:
+	if muted:
+		return
 	var player := AudioStreamPlayer.new()
 	var gen := AudioStreamGenerator.new()
 	gen.mix_rate = sample_rate
