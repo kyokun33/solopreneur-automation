@@ -1,0 +1,67 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
+
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+
+[node name="WorldContainer" type="Node" parent="."]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+layer = 10
+
+[node name="TopBar" type="PanelContainer" parent="HUD"]
+anchors_preset = 10
+anchor_right = 1.0
+offset_bottom = 48.0
+grow_horizontal = 2
+
+[node name="HBox" type="HBoxContainer" parent="HUD/TopBar"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="Title" type="Label" parent="HUD/TopBar/HBox"]
+layout_mode = 2
+text = "  ⚔️ 성검전설 3 리메이크"
+
+[node name="InfoLabel" type="Label" parent="HUD/TopBar/HBox"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "☀️ 낮 | 마나 홀리데이 | 450 Luc"
+horizontal_alignment = 1
+
+[node name="BtnTown" type="Button" parent="HUD/TopBar/HBox"]
+layout_mode = 2
+text = "🏘️ 마을"
+
+[node name="BtnForest" type="Button" parent="HUD/TopBar/HBox"]
+layout_mode = 2
+text = "🌲 숲(오픈월드)"
+
+[node name="BtnCave" type="Button" parent="HUD/TopBar/HBox"]
+layout_mode = 2
+text = "💧 동굴입구"
+
+[node name="BtnBoss" type="Button" parent="HUD/TopBar/HBox"]
+layout_mode = 2
+text = "🔥 보스입구"
+
+[node name="LogBar" type="PanelContainer" parent="HUD"]
+offset_left = 16.0
+offset_top = 582.0
+offset_right = 1264.0
+offset_bottom = 616.0
+
+[node name="LogLabel" type="Label" parent="HUD/LogBar"]
+layout_mode = 2
+text = "  WASD:이동 | Space/좌클릭:공격 | F/우클릭:필살기 | Tab:링커맨드 | 1/2/3/C:캐릭터교체 | E:여신상·상자"
+
+[node name="BottomHUD" type="PanelContainer" parent="HUD"]
+offset_left = 16.0
+offset_top = 620.0
+offset_right = 1264.0
+offset_bottom = 710.0
+
+[node name="PartyHBox" type="HBoxContainer" parent="HUD/BottomHUD"]
+layout_mode = 2
+theme_override_constants/separation = 12
