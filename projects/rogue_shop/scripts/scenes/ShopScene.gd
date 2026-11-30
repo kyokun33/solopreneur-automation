@@ -81,7 +81,7 @@ func _process(delta: float) -> void:
 		hero_node.position.y = clampf(hero_node.position.y, 260.0, 485.0)
 		if hero_node.position.x > 1060.0 and hero_node.position.y > 435.0:
 			EventBus.scene_requested.emit("dungeon")
-	hero_anim.update_move(dir)
+	hero_anim.update_move(dir, delta)
 	# Subtle Dave-the-Diver parallax background shift!
 	var offset_from_center := (hero_node.position - Vector2(640, 360)) * -0.025
 	bg_sprite.position = Vector2(640, 360) + offset_from_center

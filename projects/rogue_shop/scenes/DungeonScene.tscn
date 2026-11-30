@@ -5,10 +5,12 @@
 [node name="DungeonScene" type="Node2D"]
 script = ExtResource("1_dg")
 
-[node name="BgSprite" type="Sprite2D" parent="."]
-position = Vector2(640, 360)
+[node name="ArenaLayer" type="Node2D" parent="."]
+
+[node name="DoorsLayer" type="Node2D" parent="."]
 
 [node name="Entities" type="Node2D" parent="."]
+y_sort_enabled = true
 
 [node name="Player" type="Node2D" parent="Entities"]
 position = Vector2(640, 480)
@@ -16,61 +18,89 @@ position = Vector2(640, 480)
 [node name="HUD" type="CanvasLayer" parent="."]
 layer = 5
 
-[node name="FloorPanel" type="PanelContainer" parent="HUD"]
+[node name="RoomPanel" type="PanelContainer" parent="HUD"]
 offset_left = 20.0
-offset_top = 64.0
-offset_right = 520.0
-offset_bottom = 132.0
+offset_top = 62.0
+offset_right = 460.0
+offset_bottom = 112.0
 
-[node name="VBox" type="VBoxContainer" parent="HUD/FloorPanel"]
+[node name="RoomLabel" type="Label" parent="HUD/RoomPanel"]
 layout_mode = 2
+text = "  ⚔️ 타르타로스 제 1 방 (1 / 6)  |  보상: ☀️ 은혜"
 
-[node name="FloorLabel" type="Label" parent="HUD/FloorPanel/VBox"]
-layout_mode = 2
-text = "🗡️ 무한 던전 Stage 1 / 6 (일반 구역)"
+[node name="BottomLeftHUD" type="PanelContainer" parent="HUD"]
+offset_left = 20.0
+offset_top = 585.0
+offset_right = 460.0
+offset_bottom = 702.0
 
-[node name="HpLabel" type="Label" parent="HUD/FloorPanel/VBox"]
+[node name="VBox" type="VBoxContainer" parent="HUD/BottomLeftHUD"]
 layout_mode = 2
-text = "❤️ HP: 100 / 100  |  ⚔️ ATK: 22  |  탐험골드: +0G"
+theme_override_constants/separation = 4
+
+[node name="HpLabel" type="Label" parent="HUD/BottomLeftHUD/VBox"]
+layout_mode = 2
+text = "❤️ HP: 100 / 100  |  ⚔️ ATK: 22  |  💰 +0G"
+
+[node name="SkillLabel" type="Label" parent="HUD/BottomLeftHUD/VBox"]
+layout_mode = 2
+text = "[Q/우클릭] 마법진 준비완료  |  [Shift] 대시 준비완료"
+
+[node name="BoonLabel" type="Label" parent="HUD/BottomLeftHUD/VBox"]
+layout_mode = 2
+text = "✨ 은혜: 없음"
 
 [node name="ControlsLabel" type="Label" parent="HUD"]
-offset_left = 420.0
+offset_left = 480.0
 offset_top = 675.0
 offset_right = 1260.0
 offset_bottom = 710.0
-text = "이동: WASD/방향키 | 검기: Space/좌클릭 | 대시: Shift | 포획(HP 40%↓): E"
+text = "WASD: 이동 | Shift: 대시(무적) | Q/우클릭: 마법진 -> Space/좌클릭: 오메가 폭발! | E: 포획"
 horizontal_alignment = 2
 
-[node name="ClearOverlay" type="PanelContainer" parent="HUD"]
+[node name="BoonOverlay" type="PanelContainer" parent="HUD"]
 visible = false
-offset_left = 360.0
-offset_top = 200.0
-offset_right = 920.0
+offset_left = 250.0
+offset_top = 210.0
+offset_right = 1030.0
 offset_bottom = 470.0
 
-[node name="VBox" type="VBoxContainer" parent="HUD/ClearOverlay"]
+[node name="VBox" type="VBoxContainer" parent="HUD/BoonOverlay"]
 layout_mode = 2
 theme_override_constants/separation = 14
 alignment = 1
 
-[node name="Title" type="Label" parent="HUD/ClearOverlay/VBox"]
+[node name="Title" type="Label" parent="HUD/BoonOverlay/VBox"]
 layout_mode = 2
-text = "✨ 스테이지 클리어!"
+text = "☀️ 올림포스(은퇴용사)의 은혜 선택 — 1가지를 고르세요!"
 horizontal_alignment = 1
 
-[node name="Summary" type="Label" parent="HUD/ClearOverlay/VBox"]
+[node name="BoonBox" type="HBoxContainer" parent="HUD/BoonOverlay/VBox"]
 layout_mode = 2
-text = "전리품 획득 완료!"
+theme_override_constants/separation = 12
+
+[node name="VictoryOverlay" type="PanelContainer" parent="HUD"]
+visible = false
+offset_left = 340.0
+offset_top = 210.0
+offset_right = 940.0
+offset_bottom = 450.0
+
+[node name="VBox" type="VBoxContainer" parent="HUD/VictoryOverlay"]
+layout_mode = 2
+theme_override_constants/separation = 14
+alignment = 1
+
+[node name="Title" type="Label" parent="HUD/VictoryOverlay/VBox"]
+layout_mode = 2
+text = "🏆 구역 최종 보스 격파! 던전 정복 완료!"
 horizontal_alignment = 1
 
-[node name="BtnNext" type="Button" parent="HUD/ClearOverlay/VBox"]
+[node name="Summary" type="Label" parent="HUD/VictoryOverlay/VBox"]
 layout_mode = 2
-text = "➡️ 다음 층으로 진입"
+text = "전리품을 챙겨 상점으로 돌아갑니다!"
+horizontal_alignment = 1
 
-[node name="BtnGamble" type="Button" parent="HUD/ClearOverlay/VBox"]
+[node name="BtnReturn" type="Button" parent="HUD/VictoryOverlay/VBox"]
 layout_mode = 2
-text = "🎲 도박 제단: 탐험 골드 베팅 (성공 시 2배!)"
-
-[node name="BtnReturn" type="Button" parent="HUD/ClearOverlay/VBox"]
-layout_mode = 2
-text = "🏪 상점으로 귀환 (전리품·포획 몬스터 챙겨가기)"
+text = "🏪 상점으로 금의환향하기"

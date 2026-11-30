@@ -4,6 +4,7 @@ class_name DungeonEnemy
 const PixelFxScript := preload("res://scripts/vfx/PixelFxPlayer.gd")
 
 signal died(enemy: DungeonEnemy)
+signal boss_shoot(origin: Vector2, dir: Vector2)
 
 var enemy_id: String = "slime"
 var enemy_name: String = "슬라임"
@@ -22,7 +23,9 @@ var hp_fill: ColorRect
 var capture_label: Label
 var knockback_vel: Vector2 = Vector2.ZERO
 var attack_cd: float = 0.0
+var shoot_cd: float = 2.2
 var flash_timer: float = 0.0
+var slow_mult: float = 1.0
 
 func setup(kind: String, floor_num: int, boss_mode: bool = false) -> void:
 	enemy_id = kind
@@ -54,9 +57,9 @@ func setup(kind: String, floor_num: int, boss_mode: bool = false) -> void:
 			gold_reward = 35
 	if is_boss:
 		enemy_name = ("중간보스: 거대 해골왕" if floor_num == 3 else "구역 보스: 심연의 마룡해골")
-		max_hp = 220 + floor_num * 45
+		max_hp = 260 + floor_num * 55
 		atk = 18 + floor_num * 4
-		move_speed = 115.0
+		move_speed = 110.0
 		drop_mat = "boss_core"
 		base_price = 520
 		gold_reward = 150
@@ -110,9 +113,16 @@ func step_ai(player_pos: Vector2, delta: float) -> int:
 	var to_player := player_pos - position
 	var dist := to_player.length()
 	if dist > 36.0:
-		position += to_player.normalized() * move_speed * delta
+		position += to_player.normalized() * move_speed * slow_mult * delta
 	if to_player.x != 0.0:
 		sprite_vfx.flip_h = to_player.x < 0.0
+
+	if is_boss:
+		shoot_cd -= delta
+		if shoot_cd <= 0.0 and dist > 60.0:
+			shoot_cd = 2.4
+			boss_shoot.emit(position, to_player.normalized())
+
 	if dist < (55.0 if is_boss else 42.0) and attack_cd <= 0.0:
 		attack_cd = 0.85
 		return atk
