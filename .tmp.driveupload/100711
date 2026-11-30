@@ -1,1 +1,0 @@
-feat(funnel): Loss ScorecardWidget 완성 및 State Machine 기반 E2E 테스트 적용\n핵심 컴포넌트의 시각적 공포 유도 로직(애니메이션, #CC3333)을 통합하고, 시간 경과에 따른 상태 변화 플로우를 Cypress로 검증했습니다.
