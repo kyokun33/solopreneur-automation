@@ -6,6 +6,13 @@ MIN_VALID_UUID_LENGTH = 36 # UUID v4 기준 길이 가정
 DEFAULT_FAILURE_REASON = "법적 동의 UUID 미확인 또는 유효하지 않음."
 
 class LegalGateError(Exception):
+    """Legal Gate 통과 실패 시 발생하는 커스텀 예외. 비즈니스 인사이트 포함."""
+    def __init__(self, message: str, failure_reason: str, funnel_stage: str, pain_point: str = None, recommended_product_id: Optional[str] = None):
+        super().__init__(message)
+        self.failure_reason = failure_reason # 기술적 실패 원인 (예: UUID 미확인)
+        self.funnel_stage = funnel_stage     # 어느 단계에서 발생했는지
+        self.pain_point = pain_point       # 비즈니스 관점의 문제점 (예: 법적 근거 불완전성)
+        self.recommended_product_id = recommended_product_id # 추천 판매 상품 ID
     """Legal Gate 통과 실패 시 발생하는 커스텀 예외."""
     def __init__(self, message: str, failure_reason: str, funnel_stage: str):
         super().__init__(message)
