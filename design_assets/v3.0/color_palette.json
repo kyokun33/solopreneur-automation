@@ -1,0 +1,16 @@
+{
+  "brand": {
+    "primary": "#0066CC",       // Tech Blue: 신뢰, 해결책 제시 (CTA 성공)
+    "secondary": "#F5F5F7",     // Light Gray: 기본 배경 및 카드 분리
+    "text_default": "#1D1D1F"   // Deep Charcoal: 본문 텍스트 (가독성 최우선)
+  },
+  "risk_state": {
+    "warning_red": "#CC3333",   // Warning Red: 손실 위험, 경고 메시지 핵심 컬러 (Loss Accent)
+    "critical_danger": "#990000", // Darker Red: 법적 실패/트랜잭션 차단 시 사용되는 강렬한 톤.
+    "background_failure": "rgba(204, 51, 51, 0.1)" // 반투명 오버레이 배경 (공포감 증폭용)
+  },
+  "ui_element": {
+    "border_default": "#EAEAEA",   // 일반적인 경계선 색상
+    "hover_state": "rgba(204, 51, 51, 0.3)" // 호버 시 배경 변화 (손실 위험 강조)
+  }
+}
