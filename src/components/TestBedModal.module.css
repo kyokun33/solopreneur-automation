@@ -1,0 +1,108 @@
+/* 💡 CSS Module 정의 (스타일 가이드 준수) */
+.modalOverlayContainer {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background-color: rgba(0, 0, 0, 0.6);
+    display: flex;
+    justify-content: center;
+    align-items: center;
+}
+
+.modalForm {
+    background: white;
+    padding: 40px;
+    border-radius: 12px; /* Self-RAG 원칙 준수 */
+    box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+    width: 90%;
+    max-width: 600px;
+}
+
+h2 {
+    color: #1D1D1F;
+    margin-bottom: 10px;
+}
+
+p {
+    color: #555;
+    margin-bottom: 30px;
+}
+
+.formGroup {
+    margin-bottom: 20px;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin-bottom: 8px;
+    color: #333;
+}
+
+.inputField, .checkbox {
+    width: 100%;
+    padding: 12px;
+    box-sizing: border-box;
+    border: 1px solid #ccc;
+    border-radius: 8px;
+    font-size: 1rem;
+}
+
+.checkbox {
+    width: auto; /* 체크박스는 너비 제한 */
+    margin-right: 10px;
+    /* 커스텀 스타일링이 필요하지만, 기본 동작만 Mockup으로 정의 */
+}
+
+.labelText {
+    display: inline;
+    font-weight: normal;
+}
+
+.submitButton {
+    width: 100%;
+    padding: 16px 20px; /* 충분한 여백 확보 (Self-RAG) */
+    background-color: #007aff; /* Apple Blue 계열 */
+    color: white;
+    border: none;
+    border-radius: 12px;
+    cursor: pointer;
+    font-size: 1rem;
+    transition: background-color 0.2s;
+}
+
+.submitButton:disabled {
+    background-color: #a3c5ff;
+    cursor: not-allowed;
+}
+
+/* 결과 메시지 스타일 */
+.status-message {
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 20px;
+    font-weight: bold;
+}
+
+.success {
+    background-color: #e6ffe6;
+    color: #3c9a4d;
+    border: 1px solid #b3e0b3;
+}
+
+.failure {
+    background-color: #fee6e6;
+    color: #cc3333; /* Loss Accent Color 사용 */
+    border: 1px solid #ffb3b3;
+}
+
+/* 개발자 참고용 주석 스타일 */
+.devNote {
+    font-size: 0.8rem;
+    color: #999;
+    margin-top: 25px;
+    padding-top: 15px;
+    border-top: 1px dashed #ddd;
+}

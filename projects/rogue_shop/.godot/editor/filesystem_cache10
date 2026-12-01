@@ -1,5 +1,5 @@
 78098b89c88a74ebe8c20117b8754620
-::res://::1796010933
+::res://::1796081364
 01_MASTER_BLUEPRINT_AND_WORKFLOW.md::TextFile::-1::1796009473::0::1::::<><><>0<>0<><>::
 02_FUSION_SPEC_SIREN_SEIKEN_HADES.md::TextFile::-1::1796010103::0::1::::<><><>0<>0<><>::
 shot_dg00000002.png::CompressedTexture2D::7349941262782935685::1796008964::1796009276::1::::<><><>0<>0<>be38a01f414e679918b2baad2cdc245b<>res://.godot/imported/shot_dg00000002.png-228ce8d40e5e1947fbf15af9f3126246.ctex::
@@ -93,7 +93,7 @@ AssetLoader.gd::GDScript::2660016646465013396::1795849576::0::1::::AssetLoader<>
 ::res://scripts/data/::1796008953
 ItemDB.gd::GDScript::6963658470024132441::1796011194::0::1::::ItemDB<>RefCounted<><>0<>0<><>::
 RecipeDB.gd::GDScript::8067631720758359394::1795848510::0::1::::RecipeDB<>RefCounted<><>0<>0<><>::
-::res://scripts/entities/::1796010607
+::res://scripts/entities/::1796012005
 DungeonEnemy.gd::GDScript::7332642812517397172::1796009005::0::1::::DungeonEnemy<>Node2D<><>0<>0<><>::
 HeroAnimator.gd::GDScript::1129158216472304062::1796009359::0::1::::HeroAnimator<>AnimatedSprite2D<><>0<>0<><>::
 PartyCompanion.gd::GDScript::1707247983465157925::1796010607::0::1::::PartyCompanion<>Node2D<><>0<>0<><>::
@@ -101,7 +101,7 @@ PartyCompanion.gd::GDScript::1707247983465157925::1796010607::0::1::::PartyCompa
 DungeonScene.gd::GDScript::100598599765004467::1796011194::0::1::::<>Node2D<><>0<>0<><>::
 ShopScene.gd::GDScript::2065187931105876099::1796011194::0::1::::<>Node2D<><>0<>0<><>::
 WorkshopScene.gd::GDScript::5140478245029997525::1796011194::0::1::::<>Node2D<><>0<>0<><>::
-::res://scripts/vfx/::1796010605
+::res://scripts/vfx/::1796012005
 AmbientWorldFX.gd::GDScript::6022727937054109669::1795858802::0::1::::AmbientWorldFX<>Node2D<><>0<>0<><>::
 HadesArena.gd::GDScript::7867682570397502276::1796011195::0::1::::HadesArena<>Node2D<><>0<>0<><>::
 PixelFxPlayer.gd::GDScript::5194772281346352734::1795850908::0::1::::PixelFxPlayer<>AnimatedSprite2D<><>0<>0<><>::
