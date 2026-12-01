@@ -1,0 +1,30 @@
+# Figma Link: [Mockup URL Placeholder - Codari에게 전달 예정]
+## Mockup Title: System Failure & Legal Disclaimer Gate (403/500)
+**[레이아웃 스펙]:** Full-width, Center Alignment.
+**[컬러 팔레트]:** Background (`#FFFFFF`), Text (`#1D1D1F`), Warning Red (`#CC3333`).
+
+### 🖼️ Mockup View Breakdown:
+
+**1. 최상단 (Alert Bar):**
+*   배경: `#FFF0F0` (매우 연한 빨간색 배경)
+*   내용: "⚠️ 경고: 시스템 오류가 발생했습니다. 이는 단순 기술적 문제가 아닐 수 있습니다."
+*   아이콘: 🚨 (Red Warning Icon)
+
+**2. 메인 헤드라인 (H1):**
+*   텍스트: **[CODE RED] 치명적인 데이터 무결성 리스크 감지: 트랜잭션 실패**
+*   스타일: 최대 크기, Bold, `Warning Red (#CC3333)`.
+*   애니메이션: 페이지 로드 시 Opacity 0에서 Fade-In Up 후, **1초간 강렬한 글리치/깜빡임 효과(Flicker)** 적용.
+
+**3. 핵심 에러 코드 섹션:**
+*   텍스트: `ERROR CODE: 503 SERVICE UNAVAILABLE`
+*   스타일: 시스템 콘솔 스타일 (모노 스페이스 폰트), 빨간색으로 강조.
+
+**4. 법적 고지 본문 (Body Copy):**
+*   내용: "이 오류는 필수적인 **Disclaimer Gate(법적 고지 게이트)**를 통과하지 않았거나, 계정의 리스크 프로필 분석에 실패했을 가능성이 높습니다. 모든 트랜잭션 실패는 최종 사용자에게 법률적 책임이 있다는 점을 명확히 인지해야 합니다."
+*   스타일: 일반 본문 텍스트 (`#1D1D1F`), 그러나 'Disclaimer Gate', '법률적 책임' 등 핵심 키워드는 **Bold 및 Red Underline** 처리.
+
+**5. 액션 플로우 (CTA):**
+*   버튼 문구: "✅ 리스크 재확인 후, 수동으로 서비스 진입하기"
+*   스타일: 일반적인 CTA 버튼보다 크기가 작고, 톤이 차분한 `Tech Blue (#0066CC)`를 사용하되, 주변에 '경고' 느낌의 투명도가 낮은 빨간색 그림자(`box-shadow`)를 추가하여 불안감을 유지.
+
+---
