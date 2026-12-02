@@ -1,11 +1,19 @@
 78098b89c88a74ebe8c20117b8754620
-::res://::1796012571
+::res://::1796215326
+shot_sd3_newart00000000.png::CompressedTexture2D::4034597665804453055::1796012871::1796215327::1::::<><><>0<>0<>d3e8a2a906b72a3be1869cfff4ba28df<>res://.godot/imported/shot_sd3_newart00000000.png-c5f8df60bc62405b4b7fa24811788d31.ctex::
+shot_sd3_newart00000001.png::CompressedTexture2D::7088911410058267404::1796012871::1796215327::1::::<><><>0<>0<>3dc2839cff03a18c96a0eb65d9547231<>res://.godot/imported/shot_sd3_newart00000001.png-6ea76b48dc41e1f469ba379aa3ca7edc.ctex::
+shot_sd3_newart00000002.png::CompressedTexture2D::4226872585630543253::1796012872::1796215327::1::::<><><>0<>0<>032a23abd319ed0d317a01add39db36b<>res://.godot/imported/shot_sd3_newart00000002.png-aceef9dc5bb7b49302fc50e0435bd889.ctex::
+shot_sd3_newart.wav::AudioStreamWAV::6491558635392336540::1796012872::1796215327::1::::<><><>0<>0<>5895b358e293c8f26fead2bdd7293cc4<>res://.godot/imported/shot_sd3_newart.wav-476759567fe16b92e80a1249f2ba3020.sample::
+shot_sd3_openworld00000000.png::CompressedTexture2D::8786617955590611727::1796013393::1796215327::1::::<><><>0<>0<>c3f2ba5a95238bb25a7c1352b0fe9701<>res://.godot/imported/shot_sd3_openworld00000000.png-d54c4d0fda9cbc49e2b2043ea4fe0098.ctex::
+shot_sd3_openworld00000001.png::CompressedTexture2D::4255310614062051046::1796013393::1796215327::1::::<><><>0<>0<>f5684d3af4d8db7fe5c82e2f1fe313bf<>res://.godot/imported/shot_sd3_openworld00000001.png-55be906adc764c45ab6947ffcc6c0dd3.ctex::
+shot_sd3_openworld00000002.png::CompressedTexture2D::7470935478293793965::1796013393::1796215327::1::::<><><>0<>0<>4a0124bb95bb6bd8a65f9be9287b93cb<>res://.godot/imported/shot_sd3_openworld00000002.png-b8e3a803c45746ff59057e07ea1748db.ctex::
+shot_sd3_openworld.wav::AudioStreamWAV::8792226577517670840::1796013393::1796215327::1::::<><><>0<>0<>8abdc91662a09c987bf70f7ea06624d7<>res://.godot/imported/shot_sd3_openworld.wav-d4e9baeb60ecdebb77665f53144e04db.sample::
 shot_sd3_select00000000.png::CompressedTexture2D::3711764465611087794::1796012570::1796012868::1::::<><><>0<>0<>5197cb5dab1309a047b68c6ee055ff48<>res://.godot/imported/shot_sd3_select00000000.png-262eab702bc1c519b82300b73c4ba3bd.ctex::
 shot_sd3_select00000001.png::CompressedTexture2D::7361798940602273087::1796012570::1796012868::1::::<><><>0<>0<>7506b008aba33525ea9022d891815b3c<>res://.godot/imported/shot_sd3_select00000001.png-3922544b5e5b284632f5aebeed14b749.ctex::
 shot_sd3_select00000002.png::CompressedTexture2D::9043182541591856734::1796012570::1796012868::1::::<><><>0<>0<>8258003e53899587d900c3a614da8d34<>res://.godot/imported/shot_sd3_select00000002.png-f5a7f3bbc8293faebc1f86c76e5c4c93.ctex::
 shot_sd3_select.wav::AudioStreamWAV::7169652570168604598::1796012570::1796012567::1::::<><><>0<>0<>441bace6b9fd7fdf6116df6afd061746<>res://.godot/imported/shot_sd3_select.wav-74342bcde9179507771ec7f0cc9aba26.sample::
 ::res://assets/::1796012278
-::res://assets/bg/::1796012822
+::res://assets/bg/::1796012868
 sd3_boss_bg.png::CompressedTexture2D::2119186724058088961::1796012822::1796012868::1::::<><><>0<>0<>7fa43ed066b5d32d0fbbc0a0a2f90a63<>res://.godot/imported/sd3_boss_bg.png-8d29a1b7f70fc7e6210a8443f3ce814f.ctex::
 sd3_cave_bg.png::CompressedTexture2D::3378122664651962502::1796012822::1796012868::1::::<><><>0<>0<>1dbd490689c9bf054718990c0307a1dd<>res://.godot/imported/sd3_cave_bg.png-bfffaca8fca7f7bb4876ab5fc1faba1e.ctex::
 sd3_forest_bg.png::CompressedTexture2D::2022536159468339263::1796012822::1796012868::1::::<><><>0<>0<>22651f4c8c63c6634ee5fe5639b28ac1<>res://.godot/imported/sd3_forest_bg.png-82cc9685fd90993e7ae28b53b1dc60f9.ctex::
@@ -17,7 +25,7 @@ hero_30s.png::CompressedTexture2D::3739871205595954389::1795763246::1796012561::
 hero_30s_silver.png::CompressedTexture2D::7002008109278654668::1795763397::1796012561::1::::<><><>0<>0<>d64170203640d44fcd083012420e62ea<>res://.godot/imported/hero_30s_silver.png-7c664f39abea7b39c63b80f18f354532.ctex::
 hero_40s.png::CompressedTexture2D::6900736520365949571::1795763246::1796012561::1::::<><><>0<>0<>27a6c3e9036fec12a65dbc444256f32a<>res://.godot/imported/hero_40s.png-8ceeaaf31c8933c8a56f313ef9962249.ctex::
 hero_final_silver_crimson.png::CompressedTexture2D::8415536738387545777::1795763638::1796012561::1::::<><><>0<>0<>e0ee8a1e5b2efed33b793af5f4bfbf57<>res://.godot/imported/hero_final_silver_crimson.png-0cbd736b377fc339470b20a26e1ac11b.ctex::
-::res://assets/sprites/::1796012824
+::res://assets/sprites/::1796012868
 sd3_hero_sheet.png::CompressedTexture2D::6231772974811105747::1796012824::1796012868::1::::<><><>0<>0<>3579715c2292e8e7513c6ca9f2b99375<>res://.godot/imported/sd3_hero_sheet.png-8279f5d7d4d196d1f51dc2a731cde1a7.ctex::
 ::res://assets/vfx/::1796012567
 bat.json::JSON::-1::1795848480::0::1::::<><><>0<>0<><>::
@@ -53,9 +61,9 @@ small-explosion.png::CompressedTexture2D::3935464763788524566::1795848504::17960
 torch.json::JSON::-1::1795764023::0::1::::<><><>0<>0<><>::
 torch.png::CompressedTexture2D::16084761270828782::1795764023::1796012560::1::::<><><>0<>0<>512e6341c573a60cff3d05816c21febb<>res://.godot/imported/torch.png-b765720912ecf1541feb5674a0f5fcb0.ctex::
 ::res://scenes/::1796012529
-Main.tscn::PackedScene::-1::1796012529::0::1::::<><><>0<>0<><>::res://scripts/Main.gd
+Main.tscn::PackedScene::-1::1796014606::0::1::::<><><>0<>0<><>::res://scripts/Main.gd
 ::res://scripts/::1796012560
-Main.gd::GDScript::2703751206105139232::1796012527::0::1::::<>Node<><>0<>0<><>::
+Main.gd::GDScript::2703751206105139232::1796014606::0::1::::<>Node<><>0<>0<><>::
 ::res://scripts/autoload/::1796012559
 SD3State.gd::GDScript::367691606441724517::1796012348::0::1::::<>Node<><>0<>0<><>::
 SfxManager.gd::GDScript::2564164993509871363::1796010603::0::1::::<>Node<><>0<>0<><>::
@@ -65,7 +73,7 @@ PixelFxPlayer.gd::GDScript::4985050072433946940::1795850908::0::1::::PixelFxPlay
 ::res://scripts/data/::1796012559
 HeroDB.gd::GDScript::8948332293147655781::1796012346::0::1::::HeroDB<>RefCounted<><>0<>0<><>::
 ::res://scripts/entities/::1796012559
-HeroAnimator.gd::GDScript::2274810520806485389::1796012852::0::1::::HeroAnimator<>AnimatedSprite2D<><>0<>0<><>::
+HeroAnimator.gd::GDScript::2274810520806485389::1796012903::0::1::::HeroAnimator<>AnimatedSprite2D<><>0<>0<><>::
 SD3Enemy.gd::GDScript::295493381155655621::1796012410::0::1::::SD3Enemy<>Node2D<><>0<>0<><>::
 ::res://scripts/ui/::1796012560
 PartySelectOverlay.gd::GDScript::2147594002060496277::1796012405::0::1::::PartySelectOverlay<>PanelContainer<><>0<>0<><>::
@@ -73,4 +81,4 @@ RouletteOverlay.gd::GDScript::3408701545462495560::1796012408::0::1::::RouletteO
 SD3RingUI.gd::GDScript::1416682537257520028::1796012407::0::1::::SD3RingUI<>Node2D<><>0<>0<><>::
 TownServicesOverlay.gd::GDScript::6724402220135323697::1796012523::0::1::::TownServicesOverlay<>PanelContainer<><>0<>0<><>::
 ::res://scripts/world/::1796012560
-SD3World.gd::GDScript::5897745928921916217::1796012854::0::1::::SD3World<>Node2D<><>0<>0<><>::
+SD3World.gd::GDScript::5897745928921916217::1796014606::0::1::::SD3World<>Node2D<><>0<>0<><>::

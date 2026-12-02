@@ -9,7 +9,7 @@ import { useState, useEffect } from 'react';
  * 로컬 스토리지에 사용자 세션 기반으로 법적 동의 여부를 영속적으로 저장합니다.
  * @returns {{ isConsented: boolean, setConsentStatus: (boolean) => void }}
  */
-export const useDisclaimerGate = () => {
+export const useDisclaimerGate = (): { hasAgreed: boolean; isFirstVisit: boolean; checkConsent: (agreed: boolean) => void } => {
   const [isConsented, setIsConsented] = useState<boolean>(false);
 
   useEffect(() => {

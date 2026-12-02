@@ -1,29 +1,31 @@
 extends Node2D
 class_name SD3World
 
-## Seamless 3840x1440 Open-World Seiken Densetsu 3 Engine!
-## - Walk continuously from Mana Town -> Western Forest -> Eastern Forest -> South Meadow -> Sanctuary Plateau
-##   with smooth Camera2D tracking and ZERO screen transitions!
-## - Dedicated separate Dungeon Entrances: [💧 폭포 동굴 던전] & [🔥 신수 보스 던전]
-## - Live Minimap HUD + Region Banner + 3-Hero Live Switching + Ring Command + Chest Roulette
+## Upgraded Seiken Densetsu 3 Action-RPG Engine!
+## - True 2880x1920 Tile Open World with REAL Y-Sort 2.5D Trees/Houses/Statues & Solid Collision!
+## - 6 Completely Distinct Animated Hero Rigs, Weapons, Combat Styles & Signature Skills (Q / F / Tab)!
+## - Telegraphed Action-RPG Monsters & Multi-Pattern Boss (Red Meteor AoE Rings, Cleaves, Lunges)!
 
 const Loader := preload("res://scripts/core/AssetLoader.gd")
 const PixelFxScript := preload("res://scripts/core/PixelFxPlayer.gd")
-const HeroAnimScript := preload("res://scripts/entities/HeroAnimator.gd")
+const HeroVisualScript := preload("res://scripts/entities/SD3HeroVisual.gd")
 const HeroDBScript := preload("res://scripts/data/HeroDB.gd")
 const EnemyScript := preload("res://scripts/entities/SD3Enemy.gd")
+const OpenWorldScript := preload("res://scripts/world/OpenWorldMap.gd")
 const RingUIScript := preload("res://scripts/ui/SD3RingUI.gd")
 const RouletteScript := preload("res://scripts/ui/RouletteOverlay.gd")
 const TownServicesScript := preload("res://scripts/ui/TownServicesOverlay.gd")
 
-const MOVE_SPEED := 275.0
-const OVERWORLD_SIZE := Vector2(3840.0, 1440.0)
+const MOVE_SPEED := 265.0
 const DUNGEON_SIZE := Vector2(1280.0, 720.0)
 
-var bg_layer: Node2D
-var seam_layer: Node2D
+var ground_layer: Node2D
+var aoe_layer: Node2D
 var entities: Node2D
 var camera: Camera2D
+var ow_map: Node2D
+var dungeon_bg: Sprite2D
+
 var night_tint: ColorRect
 var ring_ui: Node2D
 var roulette_ui: PanelContainer
@@ -33,17 +35,19 @@ var region_lbl: Label
 var minimap_ctrl: Control
 
 var hero_nodes: Array[Node2D] = []
-var hero_anims: Array[AnimatedSprite2D] = []
+var hero_visuals: Array[Node2D] = []
 var hero_tags: Array[Label] = []
 var enemies: Array = []
-var projectiles: Array[Dictionary] = []
+var projectiles: Array[Dictionary] = [] # both hero & enemy projectiles!
+var aoe_telegraphs: Array[Dictionary] = []
 var chests: Array[Dictionary] = []
 var dungeon_doors: Array[Dictionary] = []
 var interactables: Array[Dictionary] = []
+var world_spots: Dictionary = {}
 
-var world_bounds: Vector2 = OVERWORLD_SIZE
+var world_bounds: Vector2 = Vector2(2880.0, 1920.0)
 var in_dungeon: bool = false
-var last_overworld_pos: Vector2 = Vector2(640, 500)
+var last_overworld_pos: Vector2 = Vector2(552, 614)
 var current_region_name: String = "🏘️ 마나의 성도 마을"
 
 var aim_dir: Vector2 = Vector2.DOWN
@@ -57,11 +61,12 @@ var ai_cd: Array[float] = [0.0, 0.0, 0.0]
 var paused_ui: bool = false
 
 func _ready() -> void:
-	bg_layer = Node2D.new()
-	add_child(bg_layer)
+	ground_layer = Node2D.new()
+	add_child(ground_layer)
 
-	seam_layer = Node2D.new()
-	add_child(seam_layer)
+	aoe_layer = Node2D.new()
+	aoe_layer.draw.connect(_draw_aoes)
+	add_child(aoe_layer)
 
 	entities = Node2D.new()
 	entities.y_sort_enabled = true
@@ -82,7 +87,6 @@ func _ready() -> void:
 	night_tint.color = Color(0.06, 0.08, 0.24, 0.0)
 	ui_layer.add_child(night_tint)
 
-	# Region Name Floating Banner (top-left under top bar)
 	var reg_panel := PanelContainer.new()
 	reg_panel.offset_left = 16.0
 	reg_panel.offset_top = 56.0
@@ -90,19 +94,18 @@ func _ready() -> void:
 	reg_panel.offset_bottom = 92.0
 	ui_layer.add_child(reg_panel)
 	region_lbl = Label.new()
-	region_lbl.text = "  🏘️ 마나의 성도 마을 (오픈월드)"
+	region_lbl.text = "  🏘️ 마나의 성도 마을"
 	region_lbl.add_theme_color_override("font_color", Color(1.0, 0.94, 0.45))
 	reg_panel.add_child(region_lbl)
 
-	# Live Open-World Minimap (top-right under top bar)
 	var map_panel := PanelContainer.new()
 	map_panel.offset_left = 1070.0
 	map_panel.offset_top = 56.0
 	map_panel.offset_right = 1264.0
-	map_panel.offset_bottom = 148.0
+	map_panel.offset_bottom = 176.0
 	ui_layer.add_child(map_panel)
 	minimap_ctrl = Control.new()
-	minimap_ctrl.custom_minimum_size = Vector2(180, 76)
+	minimap_ctrl.custom_minimum_size = Vector2(180, 108)
 	minimap_ctrl.draw.connect(_draw_minimap)
 	map_panel.add_child(minimap_ctrl)
 
@@ -124,155 +127,102 @@ func _ready() -> void:
 
 	SD3State.zone_requested.connect(_on_zone_requested)
 	rebuild_party_nodes()
-	load_overworld(Vector2(640, 500))
+	load_overworld(Vector2.ZERO)
 
 func rebuild_party_nodes() -> void:
 	for hn in hero_nodes:
 		if is_instance_valid(hn):
 			hn.queue_free()
 	hero_nodes.clear()
-	hero_anims.clear()
+	hero_visuals.clear()
 	hero_tags.clear()
 
 	for i in range(SD3State.party.size()):
 		var h: Dictionary = SD3State.party[i]
 		var node := Node2D.new()
-		node.position = Vector2(640 + (i - 1) * 65, 500)
+		node.position = Vector2(552 + (i - 1) * 56, 614)
 		entities.add_child(node)
 
-		var sh := ColorRect.new()
-		sh.size = Vector2(44, 12)
-		sh.position = Vector2(-22, -6)
-		sh.color = Color(0, 0, 0, 0.45)
-		node.add_child(sh)
-
-		var anim := AnimatedSprite2D.new()
-		anim.set_script(HeroAnimScript)
-		anim.modulate = h["tint"]
-		node.add_child(anim)
+		var vis := Node2D.new()
+		vis.set_script(HeroVisualScript)
+		vis.setup(str(h["id"]))
+		node.add_child(vis)
 
 		var tag := Label.new()
 		tag.text = str(h["name"])
-		tag.position = Vector2(-26, -86)
+		tag.position = Vector2(-24, -76)
 		node.add_child(tag)
 
 		hero_nodes.append(node)
-		hero_anims.append(anim)
+		hero_visuals.append(vis)
 		hero_tags.append(tag)
 
 func _clear_world_objects() -> void:
-	for c in bg_layer.get_children():
+	for c in ground_layer.get_children():
 		c.queue_free()
-	for c in seam_layer.get_children():
-		c.queue_free()
-	for e in enemies:
-		if is_instance_valid(e):
-			e.queue_free()
+	ow_map = null
+	dungeon_bg = null
+	# Keep hero_nodes in entities, free everything else!
+	for c in entities.get_children():
+		if not (c in hero_nodes):
+			c.queue_free()
 	enemies.clear()
-	for pr in projectiles:
-		if is_instance_valid(pr["node"]):
-			pr["node"].queue_free()
 	projectiles.clear()
-	for ch in chests:
-		if is_instance_valid(ch["node"]):
-			ch["node"].queue_free()
+	aoe_telegraphs.clear()
 	chests.clear()
-	for d in dungeon_doors:
-		if is_instance_valid(d["node"]):
-			d["node"].queue_free()
 	dungeon_doors.clear()
-	for inter in interactables:
-		if is_instance_valid(inter["node"]):
-			inter["node"].queue_free()
 	interactables.clear()
-
-func _add_bg_tile(tex_path: String, grid_x: int, grid_y: int, fh: bool = false, fv: bool = false) -> void:
-	var spr := Sprite2D.new()
-	spr.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	spr.texture = Loader.load_tex(tex_path)
-	spr.position = Vector2(grid_x * 1280.0 + 640.0, grid_y * 720.0 + 360.0)
-	spr.flip_h = fh
-	spr.flip_v = fv
-	bg_layer.add_child(spr)
 
 func load_overworld(spawn_pos: Vector2) -> void:
 	_clear_world_objects()
 	in_dungeon = false
 	SD3State.current_zone = "overworld"
-	world_bounds = OVERWORLD_SIZE
+
+	ow_map = Node2D.new()
+	ow_map.set_script(OpenWorldScript)
+	ground_layer.add_child(ow_map)
+	world_spots = ow_map.build_overworld(entities)
+	world_bounds = world_spots["world_size"]
+
 	camera.limit_left = 0
 	camera.limit_top = 0
-	camera.limit_right = int(OVERWORLD_SIZE.x)
-	camera.limit_bottom = int(OVERWORLD_SIZE.y)
+	camera.limit_right = int(world_bounds.x)
+	camera.limit_bottom = int(world_bounds.y)
 
-	# 3x2 Seamless Open-World Continent (3840 x 1440)!
-	_add_bg_tile("res://assets/bg/sd3_town_bg.png", 0, 0, false, false)      # Top-Left: Mana Town
-	_add_bg_tile("res://assets/bg/sd3_forest_bg.png", 1, 0, false, false)    # Top-Center: Western Rabite Forest
-	_add_bg_tile("res://assets/bg/sd3_forest_bg.png", 2, 0, true, false)     # Top-Right: Eastern Ancient Forest (Cave Entrance)
-	_add_bg_tile("res://assets/bg/sd3_forest_bg.png", 0, 1, false, true)     # Bottom-Left: Southern Meadow
-	_add_bg_tile("res://assets/bg/sd3_forest_bg.png", 1, 1, true, true)      # Bottom-Center: Southern Ruins Forest
-	_add_bg_tile("res://assets/bg/sd3_boss_bg.png", 2, 1, false, false)      # Bottom-Right: Sanctuary Plateau (Boss Entrance)
+	# Town & Field Interactables (exact alignment with Y-Sort buildings & statues!)
+	_add_interactable("statue", "🗽 황금 여신상 [E]", world_spots["statue_pos"] + Vector2(0, 26), Color(1.0, 0.94, 0.42))
+	_add_interactable("statue", "🗽 야외 여신상 [E]", world_spots["field_statue_pos"] + Vector2(0, 26), Color(1.0, 0.94, 0.42))
+	_add_interactable("inn", "🛏️ 여관/화분 [E]", world_spots["inn_pos"], Color(0.55, 1.0, 0.72))
+	_add_interactable("shop", "🏪 도구 상점 [E]", world_spots["shop_pos"], Color(0.65, 0.90, 1.0))
 
-	# Road connector bridges across sector borders so walking feels 100% seamless!
-	var road_coords := [
-		Rect2(1240, 345, 80, 95),   # Town East Arch -> West Forest
-		Rect2(2520, 340, 80, 110),  # West Forest -> East Forest
-		Rect2(580, 680, 120, 80),   # Town South -> South Meadow
-		Rect2(1860, 680, 120, 80),  # West Forest -> South Ruins
-		Rect2(3140, 680, 120, 80),  # East Forest -> Sanctuary Plateau
-		Rect2(1240, 1020, 80, 100), # South Meadow -> South Ruins
-		Rect2(2520, 1020, 80, 100), # South Ruins -> Sanctuary Plateau
-	]
-	for rc in road_coords:
-		var bridge := ColorRect.new()
-		bridge.position = rc.position
-		bridge.size = rc.size
-		bridge.color = Color(0.82, 0.70, 0.42, 0.52)
-		seam_layer.add_child(bridge)
+	# Dedicated Dungeon Entrances
+	_add_dungeon_door("cave", "💧 [던전] 폭포 동굴\n(입장!)", world_spots["cave_door_pos"], Color(0.45, 0.88, 1.0))
+	_add_dungeon_door("boss", "🔥 [보스] 신수의 성전\n(풀메탈 해거!)", world_spots["boss_door_pos"], Color(1.0, 0.45, 0.45))
 
-	# Town Interactables (Top-Left Sector)
-	_add_interactable("statue", "🗽 황금 마나 여신상\n[E] 회복·스탯·빛/어둠 전직", Vector2(640, 410), Color(1.0, 0.94, 0.42))
-	_add_interactable("inn", "🛏️ 여관 & 씨앗 화분\n[E] 휴식·낮밤전환·씨앗심기", Vector2(345, 395), Color(0.55, 1.0, 0.72))
-	_add_interactable("shop", "🏪 도구 상점\n[E] 회복템·씨앗 구매", Vector2(885, 355), Color(0.65, 0.90, 1.0))
+	# Wild Monsters across connected biomes (Rabites, Dark Wisps, Goblin Axe Knights)
+	_spawn_enemy("slime", Vector2(1420, 560), 1, false)
+	_spawn_enemy("slime", Vector2(1680, 620), 1, false)
+	_spawn_enemy("bat", Vector2(1880, 480), 1, false)
+	_spawn_enemy("slime", Vector2(540, 1180), 1, false)
+	_spawn_enemy("slime", Vector2(720, 1340), 1, false)
+	_spawn_enemy("bat", Vector2(880, 1220), 1, false)
+	_spawn_enemy("flying-skull", Vector2(2050, 620), 2, false)
+	_spawn_enemy("bat", Vector2(2240, 480), 2, false)
+	_spawn_enemy("flying-skull", Vector2(1740, 1380), 2, false)
+	_spawn_enemy("flying-skull", Vector2(2150, 1420), 2, false)
+	_spawn_enemy("bat", Vector2(2360, 1260), 3, false)
 
-	# Field Golden Mana Statue in South Ruins (for mid-journey class change/heal!)
-	_add_interactable("statue", "🗽 야외 마나 여신상\n[E] 회복 & 전직", Vector2(1920, 1050), Color(1.0, 0.94, 0.42))
+	_spawn_chest(Vector2(1980, 820))
+	_spawn_chest(Vector2(420, 1480))
 
-	# Dedicated Separate DUNGEON ENTRANCES on the Overworld!
-	_add_dungeon_door("cave", "💧 [던전 입구] 폭포 동굴\n(걸어가서 입장!)", Vector2(3280, 260), Color(0.45, 0.88, 1.0))
-	_add_dungeon_door("boss", "🔥 [보스 던전] 신수의 성전\n(풀메탈 해거 보스전!)", Vector2(3200, 1060), Color(1.0, 0.45, 0.45))
-
-	# Populate Open-World Monsters across the 5 wild sectors!
-	# West Forest (Lv.1)
-	_spawn_enemy("slime", Vector2(1620, 320), 1, false)
-	_spawn_enemy("slime", Vector2(1920, 440), 1, false)
-	_spawn_enemy("bat", Vector2(2180, 290), 1, false)
-	# East Forest (Lv.2)
-	_spawn_enemy("bat", Vector2(2880, 350), 2, false)
-	_spawn_enemy("flying-skull", Vector2(3100, 460), 2, false)
-	_spawn_enemy("slime", Vector2(3420, 520), 2, false)
-	# South Meadow (Lv.1)
-	_spawn_enemy("slime", Vector2(460, 980), 1, false)
-	_spawn_enemy("slime", Vector2(780, 1120), 1, false)
-	_spawn_enemy("bat", Vector2(960, 960), 1, false)
-	# South Ruins (Lv.2)
-	_spawn_enemy("flying-skull", Vector2(1680, 940), 2, false)
-	_spawn_enemy("flying-skull", Vector2(2180, 1140), 2, false)
-	# Sanctuary Plateau Guards (Lv.3)
-	_spawn_enemy("flying-skull", Vector2(2920, 980), 3, false)
-	_spawn_enemy("bat", Vector2(3460, 980), 3, false)
-
-	# Field Treasure Chests!
-	_spawn_chest(Vector2(2360, 560))
-	_spawn_chest(Vector2(360, 1220))
-
-	_place_party(spawn_pos)
-	SD3State.log_message.emit("🗺️ [오픈월드 대륙] 화면 전환 없이 마을→숲→초원→고원까지 자유롭게 걸어다니고, 💧폭포 동굴 / 🔥신수 던전 입구로 들어가세요!")
+	var target_spawn: Vector2 = spawn_pos if spawn_pos != Vector2.ZERO else world_spots["town_spawn"]
+	_place_party(target_spawn)
+	SD3State.log_message.emit("🗺️ [진짜 오픈월드 대륙] 동쪽 다리를 건너 요정 숲으로! Space:공격 | Q:직업스킬(MP8) | F:필살기 | Shift:대시회피 | 1/2/3:캐릭터교체")
 	SD3State.state_changed.emit()
 
 func load_dungeon(dungeon_id: String) -> void:
 	if not in_dungeon:
-		last_overworld_pos = hero_nodes[SD3State.active_idx].position + Vector2(0, 75)
+		last_overworld_pos = hero_nodes[SD3State.active_idx].position + Vector2(0, 72)
 	_clear_world_objects()
 	in_dungeon = true
 	SD3State.current_zone = dungeon_id
@@ -282,70 +232,60 @@ func load_dungeon(dungeon_id: String) -> void:
 	camera.limit_right = 1280
 	camera.limit_bottom = 720
 
+	dungeon_bg = Sprite2D.new()
+	dungeon_bg.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	dungeon_bg.position = Vector2(640, 360)
+	ground_layer.add_child(dungeon_bg)
+
 	if dungeon_id == "cave":
-		_add_bg_tile("res://assets/bg/sd3_cave_bg.png", 0, 0)
-		_add_interactable("statue", "🗽 동굴 여신상\n[E] 회복 & 전직", Vector2(230, 420), Color(1.0, 0.92, 0.35))
-		_spawn_enemy("flying-skull", Vector2(520, 380), 2, false)
-		_spawn_enemy("flying-skull", Vector2(760, 380), 2, false)
-		_spawn_enemy("bat", Vector2(640, 430), 2, false)
+		dungeon_bg.texture = Loader.load_tex("res://assets/bg/sd3_cave_bg.png")
+		_add_interactable("statue", "🗽 동굴 여신상 [E]", Vector2(230, 430), Color(1.0, 0.92, 0.35))
+		_spawn_enemy("flying-skull", Vector2(520, 390), 2, false)
+		_spawn_enemy("flying-skull", Vector2(760, 390), 2, false)
+		_spawn_enemy("bat", Vector2(640, 440), 2, false)
 		_spawn_chest(Vector2(980, 440))
-		_add_dungeon_door("overworld", "🚪 오픈월드로 나가기", Vector2(600, 610), Color(0.55, 1.0, 0.72))
-		_add_dungeon_door("boss", "🔥 심층 신수 보스전!", Vector2(890, 265), Color(1.0, 0.45, 0.45))
+		_add_dungeon_door("overworld", "🚪 오픈월드 복귀", Vector2(600, 610), Color(0.55, 1.0, 0.72))
+		_add_dungeon_door("boss", "🔥 심층 신수 보스전!", Vector2(890, 275), Color(1.0, 0.45, 0.45))
 		_place_party(Vector2(600, 520))
 		region_lbl.text = "  💧 [던전] 폭포 동굴 내부"
-		SD3State.log_message.emit("💧 [폭포 동굴 던전] 몬스터를 격파하고 보물상자 룰렛을 열어보세요! (남쪽 출구로 오픈월드 복귀)")
 	elif dungeon_id == "boss":
-		_add_bg_tile("res://assets/bg/sd3_boss_bg.png", 0, 0)
+		dungeon_bg.texture = Loader.load_tex("res://assets/bg/sd3_boss_bg.png")
 		_spawn_enemy("flying-skull", Vector2(640, 290), 3, true)
-		_spawn_enemy("bat", Vector2(450, 350), 2, false)
-		_spawn_enemy("bat", Vector2(830, 350), 2, false)
-		_add_dungeon_door("overworld", "🚪 오픈월드로 나가기", Vector2(640, 615), Color(0.55, 1.0, 0.72))
+		_spawn_enemy("bat", Vector2(440, 360), 2, false)
+		_spawn_enemy("bat", Vector2(840, 360), 2, false)
+		_add_dungeon_door("overworld", "🚪 오픈월드 복귀", Vector2(640, 615), Color(0.55, 1.0, 0.72))
 		_place_party(Vector2(640, 520))
 		region_lbl.text = "  🔥 [보스 던전] 신수의 성전"
-		SD3State.log_message.emit("🔥 [신수의 성전 보스전] 보스 '풀메탈 해거' 출현!! 필살기(F)와 링커맨드(Tab)를 총동원하세요!")
 	SD3State.state_changed.emit()
 
 func _place_party(pos: Vector2) -> void:
 	for i in range(hero_nodes.size()):
-		hero_nodes[i].position = pos + Vector2((i - 1) * 58, 0)
-	camera.position = pos
+		var p := pos + Vector2((i - 1) * 44, 0)
+		hero_nodes[i].position = ow_map.resolve_collision(p) if (not in_dungeon and ow_map) else p
+	camera.position = hero_nodes[SD3State.active_idx].position
 
 func _on_zone_requested(zone_id: String) -> void:
-	match zone_id:
-		"town":
-			if in_dungeon:
-				load_overworld(Vector2(640, 500))
-			else:
-				_place_party(Vector2(640, 500))
-		"forest":
-			if in_dungeon:
-				load_overworld(Vector2(1750, 420))
-			else:
-				_place_party(Vector2(1750, 420))
-		"cave":
-			if in_dungeon:
-				load_overworld(Vector2(3280, 360))
-			else:
-				_place_party(Vector2(3280, 360))
-		"boss":
-			if in_dungeon:
-				load_overworld(Vector2(3200, 1160))
-			else:
-				_place_party(Vector2(3200, 1160))
+	if world_spots.is_empty():
+		return
+	var dest: Vector2 = world_spots["town_spawn"]
+	if zone_id == "forest":
+		dest = Vector2(1480, 550)
+	elif zone_id == "cave":
+		dest = world_spots["cave_door_pos"] + Vector2(0, 85)
+	elif zone_id == "boss":
+		dest = world_spots["boss_door_pos"] + Vector2(-95, 0)
+	if in_dungeon:
+		load_overworld(dest)
+	else:
+		_place_party(dest)
 
 func _add_interactable(kind: String, title: String, pos: Vector2, col: Color) -> void:
 	var n := Node2D.new()
 	n.position = pos
 	entities.add_child(n)
-	var vfx := AnimatedSprite2D.new()
-	vfx.set_script(PixelFxScript)
-	vfx.set("fx_name", "torch" if kind != "statue" else "rune-circle")
-	vfx.scale = Vector2(0.85, 0.85)
-	n.add_child(vfx)
 	var lbl := Label.new()
 	lbl.text = title
-	lbl.position = Vector2(-80, -68)
-	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	lbl.position = Vector2(-58, -18)
 	lbl.add_theme_color_override("font_color", col)
 	n.add_child(lbl)
 	interactables.append({"kind": kind, "pos": pos, "node": n})
@@ -361,7 +301,7 @@ func _add_dungeon_door(target_id: String, title: String, pos: Vector2, col: Colo
 	n.add_child(pfx)
 	var lbl := Label.new()
 	lbl.text = title
-	lbl.position = Vector2(-84, -74)
+	lbl.position = Vector2(-78, -72)
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.add_theme_color_override("font_color", col)
 	n.add_child(lbl)
@@ -370,21 +310,24 @@ func _add_dungeon_door(target_id: String, title: String, pos: Vector2, col: Colo
 func _spawn_enemy(kind: String, pos: Vector2, tier: int, is_boss: bool) -> void:
 	var e := EnemyScript.new()
 	e.setup(kind, tier, is_boss)
-	e.position = pos
+	e.position = ow_map.resolve_collision(pos) if (not in_dungeon and ow_map) else pos
 	e.died.connect(_on_enemy_died)
-	e.boss_cast.connect(_on_boss_cast)
+	e.fire_projectile.connect(func(orig: Vector2, vel: Vector2, col: Color, dmg: int):
+		_spawn_projectile(orig, vel, col, dmg, false)
+	)
+	e.spawn_aoe_telegraph.connect(func(apos: Vector2, rad: float, dmg: int):
+		aoe_telegraphs.append({"pos": apos, "radius": rad, "dmg": dmg, "timer": 0.9, "max_t": 0.9})
+	)
 	entities.add_child(e)
 	enemies.append(e)
 
-func _on_boss_cast(origin: Vector2, target_pos: Vector2) -> void:
-	var dir := (target_pos - origin).normalized()
-	for ang in [-0.32, 0.0, 0.32]:
-		var orb := ColorRect.new()
-		orb.size = Vector2(16, 16)
-		orb.position = origin - Vector2(8, 8)
-		orb.color = Color(1.0, 0.3, 0.45)
-		entities.add_child(orb)
-		projectiles.append({"node": orb, "pos": origin, "vel": dir.rotated(ang) * 235.0, "life": 3.2})
+func _spawn_projectile(orig: Vector2, vel: Vector2, col: Color, dmg: int, from_hero: bool) -> void:
+	var orb := ColorRect.new()
+	orb.size = Vector2(14, 14) if from_hero else Vector2(16, 16)
+	orb.position = orig - orb.size * 0.5
+	orb.color = col
+	entities.add_child(orb)
+	projectiles.append({"node": orb, "pos": orig, "vel": vel, "dmg": dmg, "from_hero": from_hero, "life": 2.4})
 
 func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo:
@@ -424,6 +367,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			SD3State.cycle_active_hero()
 		elif event.keycode == KEY_E:
 			_try_interact()
+		elif event.keycode == KEY_Q:
+			_try_signature_skill()
 		elif event.keycode == KEY_F:
 			_try_special_attack()
 
@@ -483,59 +428,84 @@ func _on_ring_command(cmd_id: String) -> void:
 						_spawn_floating_text("🏆 %s 부활!" % ally["name"], ppos + Vector2(-45, -60), Color(1.0, 0.92, 0.35))
 						break
 		"magic":
-			if int(h["mp"]) >= 10:
-				h["mp"] = int(h["mp"]) - 10
-				_cast_hero_magic(SD3State.active_idx)
-			else:
-				_spawn_floating_text("⚠️ MP 부족!", ppos + Vector2(-35, -55), Color(1.0, 0.4, 0.4))
+			_try_signature_skill()
 	SD3State.state_changed.emit()
 
-func _cast_hero_magic(hero_idx: int) -> void:
-	var h: Dictionary = SD3State.party[hero_idx]
+func _try_signature_skill() -> void:
+	# Unique Q Class Skill per Hero (MP 8)!
+	var idx := SD3State.active_idx
+	var h: Dictionary = SD3State.party[idx]
+	var ppos := hero_nodes[idx].position
+	if int(h["mp"]) < 8:
+		_spawn_floating_text("⚠️ MP 부족 (필요: 8)", ppos + Vector2(-50, -55), Color(1.0, 0.4, 0.4))
+		return
+	h["mp"] = int(h["mp"]) - 8
 	var hid := str(h["id"])
-	var ppos := hero_nodes[hero_idx].position
 	var mag := SD3State.get_hero_mag(h)
-	if hid == "charlotte":
-		for ally in SD3State.party:
-			if int(ally["hp"]) > 0:
-				ally["hp"] = mini(int(ally["max_hp"]), int(ally["hp"]) + mag + 35)
-		SfxManager.play_jackpot()
-		_spawn_vfx("frost-nova", ppos, 1.3)
-		_spawn_floating_text("✨ 힐 라이트! 전원 회복!", ppos + Vector2(-65, -65), Color(0.45, 1.0, 0.72))
-	elif hid == "riesz":
-		for ally in SD3State.party:
-			ally["atk_buff"] = 18.0
-		SfxManager.play_levelup()
-		_spawn_vfx("rune-circle", ppos, 1.4)
-		_spawn_floating_text("🌬️ 파워 업! 전원 공격력 증가!", ppos + Vector2(-75, -65), Color(1.0, 0.85, 0.35))
-	else:
-		SfxManager.play_jackpot()
-		_spawn_vfx("big-explosion", ppos, 1.6)
-		_spawn_floating_text("✨ 정령 마법 폭발! (%d)" % (mag * 2), ppos + Vector2(-65, -65), Color(0.85, 0.55, 1.0))
-		for e in enemies.duplicate():
-			if is_instance_valid(e) and e.position.distance_to(ppos) < 280.0:
-				e.take_damage(mag * 2, ppos)
+	var atk := SD3State.get_hero_atk(h)
+	hero_visuals[idx].play_attack(aim_dir)
+	match hid:
+		"charlotte":
+			for ally in SD3State.party:
+				if int(ally["hp"]) > 0:
+					ally["hp"] = mini(int(ally["max_hp"]), int(ally["hp"]) + mag + 40)
+			SfxManager.play_jackpot()
+			_spawn_vfx("frost-nova", ppos, 1.35)
+			_spawn_floating_text("✨ 힐 라이트! 파티 전원 회복!", ppos + Vector2(-75, -68), Color(0.45, 1.0, 0.72))
+		"riesz":
+			for ally in SD3State.party:
+				ally["atk_buff"] = 18.0
+			SfxManager.play_levelup()
+			_spawn_vfx("rune-circle", ppos, 1.45)
+			_spawn_floating_text("🌬️ 발키리 파워업! 전원 공격력 1.35배!", ppos + Vector2(-95, -68), Color(1.0, 0.88, 0.35))
+		"angela":
+			SfxManager.play_jackpot()
+			for ang in [-0.35, -0.17, 0.0, 0.17, 0.35]:
+				_spawn_projectile(ppos + Vector2(0, -20), aim_dir.rotated(ang) * 340.0, Color(0.88, 0.38, 1.0), mag + 18, true)
+			_spawn_floating_text("🔮 5연발 파이어볼!!", ppos + Vector2(-58, -65), Color(0.9, 0.55, 1.0))
+		"hawkeye":
+			SfxManager.play_slash()
+			for ang in [-0.45, -0.22, 0.0, 0.22, 0.45]:
+				_spawn_projectile(ppos + Vector2(0, -20), aim_dir.rotated(ang) * 410.0, Color(0.32, 0.95, 1.0), atk + 10, true)
+			_spawn_floating_text("🗡️ 수리검 난사!!", ppos + Vector2(-50, -65), Color(0.35, 0.95, 1.0))
+		"kevin":
+			SfxManager.play_jackpot()
+			dash_timer = 0.18
+			dash_vec = aim_dir
+			_spawn_vfx("big-explosion", ppos + aim_dir * 65.0, 1.2)
+			for e in enemies.duplicate():
+				if is_instance_valid(e) and e.position.distance_to(ppos + aim_dir * 55.0) < 130.0:
+					e.take_damage(int(atk * 1.9), ppos)
+			_spawn_floating_text("👊 선풍 돌진권!!", ppos + Vector2(-55, -65), Color(1.0, 0.45, 0.28))
+		_: # Duran Sword Wave!
+			SfxManager.play_slash()
+			_spawn_projectile(ppos + Vector2(0, -20), aim_dir * 380.0, Color(1.0, 0.92, 0.32), int(atk * 1.7), true)
+			_spawn_vfx("double-slash", ppos + aim_dir * 55.0, 1.6)
+			_spawn_floating_text("⚔️ 황금 검기 파동!!", ppos + Vector2(-58, -65), Color(1.0, 0.92, 0.32))
+	SD3State.state_changed.emit()
 
 func _try_special_attack() -> void:
-	var h: Dictionary = SD3State.get_active_hero()
+	var idx := SD3State.active_idx
+	var h: Dictionary = SD3State.party[idx]
 	var gauge := float(h.get("special_gauge", 0.0))
 	if gauge < 100.0:
-		_spawn_floating_text("게이지 부족! (%d/100)" % int(gauge), hero_nodes[SD3State.active_idx].position + Vector2(-50, -55), Color(0.85, 0.85, 0.9))
+		_spawn_floating_text("필살기 게이지 부족 (%d/100)" % int(gauge), hero_nodes[idx].position + Vector2(-65, -55), Color(0.85, 0.85, 0.9))
 		return
 	var sp_lv := mini(3, int(gauge / 100.0))
 	h["special_gauge"] = 0.0
 	var tpl: Dictionary = HeroDBScript.get_hero(str(h["id"]))
 	var sp_name: String = str(tpl["specials"][sp_lv - 1])
-	var ppos := hero_nodes[SD3State.active_idx].position
-	var dmg := int(SD3State.get_hero_atk(h) * (2.2 + float(sp_lv) * 0.9))
+	var ppos := hero_nodes[idx].position
+	var dmg := int(SD3State.get_hero_atk(h) * (2.4 + float(sp_lv) * 0.9))
+	hero_visuals[idx].play_attack(aim_dir)
 	SfxManager.play_jackpot()
-	_spawn_vfx("big-explosion", ppos + aim_dir * 45.0, 1.3 + float(sp_lv) * 0.35)
-	_spawn_vfx("frost-nova", ppos, 1.2 + float(sp_lv) * 0.25)
+	_spawn_vfx("big-explosion", ppos + aim_dir * 45.0, 1.4 + float(sp_lv) * 0.35)
+	_spawn_vfx("frost-nova", ppos, 1.3 + float(sp_lv) * 0.25)
 	_spawn_floating_text("⚡ [%s] %s!! (%d)" % [h["name"], sp_name, dmg], ppos + Vector2(-95, -75), Color(1.0, 0.94, 0.32))
 	hitstop_timer = 0.08
 	shake_timer = 0.22
 	for e in enemies.duplicate():
-		if is_instance_valid(e) and e.position.distance_to(ppos) < (190.0 + float(sp_lv) * 45.0):
+		if is_instance_valid(e) and e.position.distance_to(ppos) < (200.0 + float(sp_lv) * 50.0):
 			e.take_damage(dmg, ppos)
 	SD3State.state_changed.emit()
 
@@ -551,8 +521,8 @@ func _process(delta: float) -> void:
 	if paused_ui:
 		return
 
-	SD3State.advance_time(delta * 0.008)
-	var target_alpha := 0.30 if SD3State.is_night() else 0.0
+	SD3State.advance_time(delta * 0.006)
+	var target_alpha := 0.28 if SD3State.is_night() else 0.0
 	night_tint.color.a = lerpf(night_tint.color.a, target_alpha, delta * 2.0)
 
 	if attack_cd > 0.0:
@@ -566,29 +536,31 @@ func _process(delta: float) -> void:
 	var act_i := SD3State.active_idx
 	var pnode := hero_nodes[act_i]
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
+	var next_pos := pnode.position
 	if dash_timer > 0.0:
 		dash_timer -= delta
-		pnode.position += dash_vec * (MOVE_SPEED * 2.8) * delta
+		next_pos += dash_vec * (MOVE_SPEED * 2.9) * delta
 	elif dir != Vector2.ZERO:
 		aim_dir = dir.normalized()
 		if Input.is_key_pressed(KEY_SHIFT) and dash_cd <= 0.0:
-			dash_timer = 0.14
+			dash_timer = 0.15
 			dash_vec = aim_dir
-			dash_cd = 0.65
+			dash_cd = 0.62
 			SfxManager.play_slash()
 		else:
-			pnode.position += dir * MOVE_SPEED * delta
-	pnode.position = Vector2(
-		clampf(pnode.position.x, 70.0, world_bounds.x - 70.0),
-		clampf(pnode.position.y, 85.0, world_bounds.y - 85.0)
-	)
-	hero_anims[act_i].update_move(dir, delta)
+			next_pos += dir * MOVE_SPEED * delta
 
-	# Smooth Seamless Open-World Camera Follow!
+	if not in_dungeon and ow_map:
+		pnode.position = ow_map.resolve_collision(next_pos, 14.0)
+	else:
+		pnode.position = Vector2(clampf(next_pos.x, 90.0, 1190.0), clampf(next_pos.y, 170.0, 630.0))
+	hero_visuals[act_i].update_move(dir, delta)
+
 	camera.position = camera.position.lerp(pnode.position, minf(1.0, delta * 8.0))
 	if not in_dungeon:
 		_update_overworld_region(pnode.position)
 	minimap_ctrl.queue_redraw()
+	aoe_layer.queue_redraw()
 
 	for i in range(hero_tags.size()):
 		var h: Dictionary = SD3State.party[i]
@@ -601,13 +573,13 @@ func _process(delta: float) -> void:
 			var md := get_global_mouse_position() - pnode.position
 			if md.length_squared() > 4.0:
 				aim_dir = md.normalized()
-		_do_basic_attack(act_i)
-		attack_cd = 0.28
+		_do_hero_basic_attack(act_i)
+		attack_cd = 0.24 if str(SD3State.party[act_i]["id"]) in ["kevin", "hawkeye"] else 0.30
 	if Input.is_mouse_button_pressed(MOUSE_BUTTON_RIGHT) and attack_cd <= 0.0:
 		_try_special_attack()
 		attack_cd = 0.4
 
-	# AI Party Members follow & fight nearby enemies!
+	# AI Party Members follow & fight!
 	for i in range(hero_nodes.size()):
 		if i == act_i or int(SD3State.party[i]["hp"]) <= 0:
 			continue
@@ -615,29 +587,36 @@ func _process(delta: float) -> void:
 			ai_cd[i] -= delta
 		var anode := hero_nodes[i]
 		var target = _find_nearest_enemy(anode.position)
-		if target != null and anode.position.distance_to(pnode.position) < 340.0:
+		if target != null and anode.position.distance_to(pnode.position) < 320.0:
 			var diff: Vector2 = target.position - anode.position
-			if diff.length() > 54.0:
-				anode.position += diff.normalized() * 205.0 * delta
-				hero_anims[i].update_move(diff.normalized(), delta)
+			var want_range := 160.0 if str(SD3State.party[i]["id"]) == "angela" else 52.0
+			if diff.length() > want_range:
+				var mv := anode.position + diff.normalized() * 200.0 * delta
+				anode.position = ow_map.resolve_collision(mv, 12.0) if (not in_dungeon and ow_map) else mv
+				hero_visuals[i].update_move(diff.normalized(), delta)
 			elif ai_cd[i] <= 0.0:
 				ai_cd[i] = 0.95
+				var adir := diff.normalized()
+				hero_visuals[i].play_attack(adir)
 				var dmg := SD3State.get_hero_atk(SD3State.party[i])
-				target.take_damage(dmg, anode.position)
+				if str(SD3State.party[i]["id"]) == "angela":
+					_spawn_projectile(anode.position + Vector2(0, -20), adir * 320.0, Color(0.85, 0.45, 1.0), SD3State.get_hero_mag(SD3State.party[i]), true)
+				else:
+					target.take_damage(dmg, anode.position)
+					_spawn_floating_text("-%d" % dmg, target.position + Vector2(10, -28), Color(0.7, 0.92, 1.0))
 				SD3State.party[i]["special_gauge"] = minf(SD3State.get_max_gauge(SD3State.party[i]), float(SD3State.party[i]["special_gauge"]) + 20.0)
-				_spawn_vfx("double-slash", target.position, 0.85)
-				_spawn_floating_text("-%d" % dmg, target.position + Vector2(10, -28), Color(0.7, 0.92, 1.0))
 				SD3State.state_changed.emit()
 		else:
-			var dest := pnode.position + Vector2(-60.0 if i == 0 or (act_i == 0 and i == 1) else 60.0, 26.0)
+			var dest := pnode.position + Vector2(-52.0 if i == 0 or (act_i == 0 and i == 1) else 52.0, 24.0)
 			var dvec := dest - anode.position
-			if dvec.length() > 14.0:
-				anode.position += dvec.normalized() * 225.0 * delta
-				hero_anims[i].update_move(dvec.normalized(), delta)
+			if dvec.length() > 16.0:
+				var mv := anode.position + dvec.normalized() * 225.0 * delta
+				anode.position = ow_map.resolve_collision(mv, 12.0) if (not in_dungeon and ow_map) else mv
+				hero_visuals[i].update_move(dvec.normalized(), delta)
 			else:
-				hero_anims[i].update_move(Vector2.ZERO, delta)
+				hero_visuals[i].update_move(Vector2.ZERO, delta)
 
-	# Dungeon Entrance / Exit Portals!
+	# Dungeon Doors
 	for d in dungeon_doors:
 		if pnode.position.distance_to(d["pos"]) < 48.0:
 			var tgt: String = str(d["target"])
@@ -647,77 +626,128 @@ func _process(delta: float) -> void:
 				load_dungeon(tgt)
 			return
 
-	# Enemy AI (only aggro when hero is within 460px in open world!)
+	# Enemy AI + Solid Collision!
 	for e in enemies:
 		if not is_instance_valid(e):
 			continue
 		if not in_dungeon and e.position.distance_to(pnode.position) > 460.0:
 			continue
 		var edmg: int = e.step_ai(pnode.position, delta)
+		if not in_dungeon and ow_map:
+			e.position = ow_map.resolve_collision(e.position, 14.0)
 		if edmg > 0 and dash_timer <= 0.0:
 			_damage_hero(act_i, edmg)
 
+	# Step AoE Telegraph Circles (Boss Meteors!)
+	for i in range(aoe_telegraphs.size() - 1, -1, -1):
+		var a: Dictionary = aoe_telegraphs[i]
+		a["timer"] -= delta
+		if a["timer"] <= 0.0:
+			_spawn_vfx("big-explosion", a["pos"], 1.15)
+			SfxManager.play_hit()
+			if pnode.position.distance_to(a["pos"]) < float(a["radius"]) and dash_timer <= 0.0:
+				_damage_hero(act_i, int(a["dmg"]))
+			aoe_telegraphs.remove_at(i)
+
+	# Step Projectiles (Hero & Enemy!)
 	for i in range(projectiles.size() - 1, -1, -1):
 		var pr: Dictionary = projectiles[i]
 		pr["life"] -= delta
 		pr["pos"] += pr["vel"] * delta
 		if is_instance_valid(pr["node"]):
-			pr["node"].position = pr["pos"] - Vector2(8, 8)
-		if pr["pos"].distance_to(pnode.position - Vector2(0, 24)) < 26.0 and dash_timer <= 0.0:
-			_damage_hero(act_i, 16)
-			pr["life"] = 0.0
+			pr["node"].position = pr["pos"] - Vector2(7, 7)
+		if pr["from_hero"]:
+			for e in enemies.duplicate():
+				if is_instance_valid(e) and pr["pos"].distance_to(e.position - Vector2(0, 16)) < (48.0 if e.is_boss else 28.0):
+					e.take_damage(int(pr["dmg"]), pr["pos"])
+					_spawn_floating_text("-%d" % int(pr["dmg"]), e.position + Vector2(0, -36), Color(0.9, 0.65, 1.0))
+					SfxManager.play_hit()
+					pr["life"] = 0.0
+					break
+		else:
+			if pr["pos"].distance_to(pnode.position - Vector2(0, 20)) < 24.0 and dash_timer <= 0.0:
+				_damage_hero(act_i, int(pr["dmg"]))
+				pr["life"] = 0.0
 		if pr["life"] <= 0.0:
 			if is_instance_valid(pr["node"]):
 				pr["node"].queue_free()
 			projectiles.remove_at(i)
 
+func _do_hero_basic_attack(hero_idx: int) -> void:
+	SfxManager.play_slash()
+	hero_visuals[hero_idx].play_attack(aim_dir)
+	var pnode := hero_nodes[hero_idx]
+	var h: Dictionary = SD3State.party[hero_idx]
+	var hid := str(h["id"])
+	var atk := SD3State.get_hero_atk(h)
+
+	# Hero-Specific Basic Attack Styles!
+	if hid == "angela":
+		_spawn_projectile(pnode.position + Vector2(0, -20), aim_dir * 360.0, Color(0.88, 0.42, 1.0), SD3State.get_hero_mag(h), true)
+		h["special_gauge"] = minf(SD3State.get_max_gauge(h), float(h["special_gauge"]) + 18.0)
+		SD3State.state_changed.emit()
+		return
+	elif hid == "hawkeye":
+		for ang in [-0.18, 0.0, 0.18]:
+			_spawn_projectile(pnode.position + Vector2(0, -20), aim_dir.rotated(ang) * 390.0, Color(0.45, 0.96, 1.0), int(atk * 0.65), true)
+
+	var reach := 135.0 if hid == "riesz" else (105.0 if hid == "duran" else 88.0)
+	var hit_center := pnode.position + Vector2(0, -18) + aim_dir * (reach * 0.55)
+	var hit_any := false
+	for e in enemies.duplicate():
+		if is_instance_valid(e) and e.position.distance_to(hit_center) <= (reach * 0.7 + (25.0 if e.is_boss else 0.0)):
+			var dmg := atk + randi_range(-2, 5)
+			e.take_damage(dmg, pnode.position)
+			_spawn_floating_text("-%d" % dmg, e.position + Vector2(0, -34), Color(1.0, 0.88, 0.28))
+			hit_any = true
+	if hit_any:
+		h["special_gauge"] = minf(SD3State.get_max_gauge(h), float(h["special_gauge"]) + 28.0)
+		SfxManager.play_hit()
+		hitstop_timer = 0.04
+		shake_timer = 0.09
+		SD3State.state_changed.emit()
+
+func _draw_aoes() -> void:
+	for a in aoe_telegraphs:
+		var prog := 1.0 - (float(a["timer"]) / float(a["max_t"]))
+		var p: Vector2 = a["pos"]
+		var r: float = float(a["radius"])
+		aoe_layer.draw_circle(p, r, Color(1.0, 0.15, 0.18, 0.20))
+		aoe_layer.draw_circle(p, r * prog, Color(1.0, 0.28, 0.18, 0.38))
+		aoe_layer.draw_arc(p, r, 0.0, TAU, 28, Color(1.0, 0.35, 0.25, 0.92), 2.5)
+
 func _update_overworld_region(p: Vector2) -> void:
-	var gx := int(p.x / 1280.0)
-	var gy := int(p.y / 720.0)
 	var rname := "🏘️ 마나의 성도 마을"
-	if gx == 1 and gy == 0:
-		rname = "🌲 라비의 요정 숲 (서부)"
-	elif gx == 2 and gy == 0:
-		rname = "🌲 고대 마나의 숲 (💧동굴 입구)"
-	elif gx == 0 and gy == 1:
+	if p.x > 1150.0 and p.y < 1050.0:
+		rname = "🌲 라비의 요정 숲 (💧폭포 동굴 방면)"
+	elif p.x <= 1150.0 and p.y >= 820.0:
 		rname = "🌿 남부 평원 & 초원"
-	elif gx == 1 and gy == 1:
-		rname = "🌿 요정 숲 남부 유적지"
-	elif gx == 2 and gy == 1:
-		rname = "☁️ 신수의 성전 고원 (🔥보스 입구)"
+	elif p.x > 1720.0 and p.y >= 1050.0:
+		rname = "☁️ 고대 유적 & 신수의 성전 고원"
+	elif p.x > 1150.0 and p.y >= 1050.0:
+		rname = "🌿 남부 유적 숲길"
 	if rname != current_region_name:
 		current_region_name = rname
 		region_lbl.text = "  " + rname
 
 func _draw_minimap() -> void:
-	var sz := Vector2(180.0, 76.0)
-	minimap_ctrl.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.08, 0.12, 0.10, 0.92))
-	if in_dungeon:
-		minimap_ctrl.draw_rect(Rect2(Vector2(2, 2), sz - Vector2(4, 4)), Color(0.28, 0.45, 0.65, 0.5))
+	var sz := Vector2(180.0, 108.0)
+	if not in_dungeon and ow_map and ow_map.ground_tex:
+		minimap_ctrl.draw_texture_rect(ow_map.ground_tex, Rect2(Vector2.ZERO, sz), false)
 	else:
-		# 3x2 sector blocks
-		var cols := [
-			[Color(0.85, 0.72, 0.35, 0.55), Color(0.22, 0.65, 0.32, 0.55), Color(0.16, 0.52, 0.28, 0.55)],
-			[Color(0.32, 0.72, 0.38, 0.55), Color(0.25, 0.55, 0.35, 0.55), Color(0.75, 0.62, 0.45, 0.55)],
-		]
-		for gy in range(2):
-			for gx in range(3):
-				minimap_ctrl.draw_rect(Rect2(gx * 60.0 + 1.0, gy * 38.0 + 1.0, 58.0, 36.0), cols[gy][gx])
+		minimap_ctrl.draw_rect(Rect2(Vector2.ZERO, sz), Color(0.10, 0.14, 0.22, 0.95))
 	var sx := sz.x / world_bounds.x
 	var sy := sz.y / world_bounds.y
-	# Dungeon doors
 	for d in dungeon_doors:
 		var dp: Vector2 = d["pos"]
-		var dc := Color(0.35, 0.85, 1.0) if str(d["target"]) == "cave" else Color(1.0, 0.3, 0.3)
-		minimap_ctrl.draw_circle(Vector2(dp.x * sx, dp.y * sy), 4.0, dc)
-	# Enemies
+		var dc := Color(0.35, 0.9, 1.0) if str(d["target"]) == "cave" else Color(1.0, 0.3, 0.3)
+		minimap_ctrl.draw_circle(Vector2(dp.x * sx, dp.y * sy), 4.2, dc)
 	for e in enemies:
 		if is_instance_valid(e):
-			minimap_ctrl.draw_circle(Vector2(e.position.x * sx, e.position.y * sy), 2.2, Color(1.0, 0.35, 0.35))
-	# Active Hero dot
+			minimap_ctrl.draw_circle(Vector2(e.position.x * sx, e.position.y * sy), 2.2, Color(1.0, 0.28, 0.28))
 	if not hero_nodes.is_empty():
 		var hp_pos := hero_nodes[SD3State.active_idx].position
-		minimap_ctrl.draw_circle(Vector2(hp_pos.x * sx, hp_pos.y * sy), 4.2, Color(1.0, 0.96, 0.25))
+		minimap_ctrl.draw_circle(Vector2(hp_pos.x * sx, hp_pos.y * sy), 4.2, Color(1.0, 0.96, 0.2))
 
 func _find_nearest_enemy(from_pos: Vector2):
 	var best = null
@@ -730,32 +760,10 @@ func _find_nearest_enemy(from_pos: Vector2):
 				best = e
 	return best
 
-func _do_basic_attack(hero_idx: int) -> void:
-	SfxManager.play_slash()
-	hero_anims[hero_idx].play_attack(aim_dir)
-	var pnode := hero_nodes[hero_idx]
-	var slash_pos := pnode.position + Vector2(0, -28) + aim_dir * 58.0
-	var vfx := _spawn_vfx("double-slash", slash_pos, 1.25)
-	vfx.rotation = aim_dir.angle()
-	var h: Dictionary = SD3State.party[hero_idx]
-	var atk := SD3State.get_hero_atk(h)
-	var hit_any := false
-	for e in enemies.duplicate():
-		if is_instance_valid(e) and e.position.distance_to(slash_pos) <= (120.0 if e.is_boss else 98.0):
-			var dmg := atk + randi_range(-2, 5)
-			e.take_damage(dmg, pnode.position)
-			_spawn_floating_text("-%d" % dmg, e.position + Vector2(0, -34), Color(1.0, 0.88, 0.28))
-			hit_any = true
-	if hit_any:
-		h["special_gauge"] = minf(SD3State.get_max_gauge(h), float(h["special_gauge"]) + 28.0)
-		SfxManager.play_hit()
-		hitstop_timer = 0.04
-		shake_timer = 0.09
-		SD3State.state_changed.emit()
-
 func _damage_hero(hero_idx: int, dmg: int) -> void:
 	var h: Dictionary = SD3State.party[hero_idx]
 	h["hp"] = maxi(0, int(h["hp"]) - dmg)
+	hero_visuals[hero_idx].flash_hit()
 	_spawn_floating_text("-%d" % dmg, hero_nodes[hero_idx].position + Vector2(0, -42), Color(1.0, 0.25, 0.25))
 	shake_timer = 0.1
 	if int(h["hp"]) <= 0:
@@ -766,8 +774,8 @@ func _damage_hero(hero_idx: int, dmg: int) -> void:
 				any_alive = true
 		if not any_alive:
 			SD3State.full_party_heal()
-			SD3State.log_message.emit("💀 파티 전멸! 마나의 여신상 축복으로 마을 광장에서 부활했습니다.")
-			load_overworld(Vector2(640, 500))
+			SD3State.log_message.emit("💀 파티 전멸! 마나의 여신상 축복으로 마을에서 부활했습니다.")
+			load_overworld(Vector2.ZERO)
 	SD3State.state_changed.emit()
 
 func _on_enemy_died(e) -> void:
