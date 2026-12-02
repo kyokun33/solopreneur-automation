@@ -1,0 +1,26 @@
+/* Global styles for the prototype */
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* 커스텀 애니메이션 키프레임 및 스타일 정의 (글로벌 적용) */
+@keyframes glitch-high {
+    0% { transform: translate(1px, 1px); text-shadow: -3px 3px #CC3333, 3px -3px #FF0000; }
+    25% { transform: translate(-1px, -1px); text-shadow: 3px -3px #CC3333, -3px 3px #FF0000; }
+    50% { transform: translate(1px, 1px); text-shadow: -2px 3px #CC3333, 2px -3px #FF0000; }
+    75% { transform: translate(-1px, -1px); text-shadow: 3px -2px #CC3333, -3px 2px #FF0000; }
+    100% { transform: translate(1px, 1px); text-shadow: -3px 3px #CC3333, 3px -3px #FF0000; }
+}
+
+@keyframes glitch-medium {
+    0% { transform: translate(-2px, 2px); box-shadow: 0 0 10px rgba(255, 193, 7, 0.6); }
+    25% { transform: translate(2px, -2px); box-shadow: 0 0 10px rgba(255, 0, 0, 0.6); }
+    50% { transform: translate(-2px, 2px); box-shadow: 0 0 10px rgba(255, 193, 7, 0.6); }
+    75% { transform: translate(2px, -2px); box-shadow: 0 0 10px rgba(255, 0, 0, 0.6); }
+    100% { transform: translate(-2px, 2px); box-shadow: 0 0 10px rgba(255, 193, 7, 0.6); }
+}
+
+/* Global body style for dark theme */
+body {
+  background-color: #111827; /* gray-900 equivalent */
+}
