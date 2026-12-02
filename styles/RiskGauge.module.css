@@ -1,0 +1,87 @@
+/* 🚨 핵심 경고색 상수로 정의 */
+:root {
+  --color-loss-warning: #CC3333; /* 지난 의사결정 로그에 확정됨 */
+}
+
+/* --- 1. 게이지 기본 스타일링 및 반응형 설계 (Mobile First) --- */
+.risk-gauge-container {
+    padding: 40px 20px;
+    max-width: 800px;
+    margin: 0 auto;
+    text-align: center;
+}
+
+/* --- 2. 게이지 시각화 (Gauge Display) --- */
+.gauge-display {
+  position: relative;
+  height: 40px; /* 높이 고정 */
+  background-color: #eee;
+  border-radius: 8px;
+  overflow: hidden;
+  margin: 20px auto;
+}
+
+/* 게이지 바 (점수 변화 시 폭을 조절하며 채워짐) */
+.gauge-bar {
+  height: 100%;
+  width: 0%; /* JS에서 width를 업데이트할 예정 */
+  transition: width 0.8s cubic-bezier(0, 0, 0.2, 1); /* 부드러운 폭 변화 애니메이션 */
+  background-color: #4CAF50; /* 초기 색상 (낮은 리스크) */
+}
+
+/* 리스크 레벨별 색상 정의 */
+.low-risk .gauge-bar { background-color: #2ecc71; }
+.medium-risk .gauge-bar { background-color: #f39c12; }
+.high-risk .gauge-bar { 
+    background-color: var(--color-loss-warning); /* 경고색 적용 */
+}
+
+/* --- 3. Glitch 효과 (CSS/JS 트리거) --- */
+/* 글리치 클래스가 붙으면 애니메이션이 작동합니다. */
+.glitch-active .gauge-display::before {
+    content: attr(data-text); /* 현재 점수 숫자를 가져와서 활용 가능 */
+    position: absolute;
+    top: 0; left: 0; right: 0; bottom: 0;
+    background: var(--color-loss-warning);
+    opacity: 0.8;
+    animation: glitch-anim 0.2s infinite alternate linear; /* 짧고 불규칙한 애니메이션 */
+}
+
+@keyframes glitch-anim {
+  0% { transform: translate(-1px, -1px) skew(0deg); opacity: 0.9; }
+  50% { transform: translate(1px, 1px) skew(10deg); opacity: 0.7; }
+  100% { transform: translate(-2px, 2px) skew(-10deg); opacity: 0.8; }
+}
+
+/* --- 4. Disclaimer Gate 및 버튼 스타일링 (Apple-style 준수) --- */
+.disclaimer-gate {
+    padding: 20px;
+    border: 2px solid var(--color-loss-warning);
+    background-color: #fff3f1; /* 경고 배경색 */
+    margin-top: 30px;
+    border-radius: 12px; /* Squircles 적용 */
+}
+
+.btn {
+    padding: 16px 40px;
+    border-radius: 12px;
+    cursor: pointer;
+    transition: background-color 0.3s ease;
+    font-weight: 700;
+    margin: 10px;
+}
+
+/* 위험 버튼 강조 */
+.btn-danger {
+    background-color: var(--color-loss-warning);
+    color: white;
+}
+.btn-danger:hover {
+    background-color: #a82e2e; /* 약간 어두운 빨간색으로 hover 효과 강화 */
+}
+
+/* --- 5. (추가) 사운드/애니메이션 구현을 위한 JS 주석 안내 --- */
+/* 실제 경고음 재생은 브라우저 정책상 사용자 상호작용(onClick) 내에서만 가능하며, 
+   해당 컴포넌트의 handleRiskInput 로직 끝에 Audio API 호출 코드를 삽입해야 합니다. */
+
+</style>
