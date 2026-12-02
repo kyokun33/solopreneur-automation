@@ -1,0 +1,160 @@
+/* Global Reset & Base Style */
+:root {
+    --color-text-default: #1D1D1F; /* Deep Charcoal */
+    --color-background: #FFFFFF;
+    --color-loss-warning: #CC3333; /* 경고 빨강 (핵심 컬러) */
+    --color-success: #4CAF50;
+}
+
+* {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+}
+
+body {
+    font-family: 'Inter', sans-serif; /* 원칙 준수 */
+    background-color: #f9f9f9;
+    color: var(--color-text-default);
+    line-height: 1.6;
+    padding: 20px;
+}
+
+.container {
+    max-width: 800px;
+    margin: 40px auto;
+    background: #fff;
+    padding: 40px;
+    border-radius: 15px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08);
+}
+
+/* Typography */
+h1 {
+    font-size: 2.5rem; /* H1 (Hero Headline) - 충분히 크게 */
+    margin-bottom: 10px;
+    color: var(--color-text-default);
+}
+
+.subheading {
+    font-size: 1.2rem;
+    margin-bottom: 40px;
+    color: #666;
+}
+
+h2 {
+    border-bottom: 2px solid #eee;
+    padding-bottom: 15px;
+    margin-top: 30px;
+    font-size: 1.8rem;
+}
+
+/* Score Display */
+.score-display {
+    text-align: center;
+    margin: 40px 0;
+}
+
+.score-value {
+    font-size: 4rem; /* 가장 크게 강조 */
+    font-weight: 700;
+    color: var(--color-loss-warning);
+    display: block;
+}
+
+/* 리스크 게이지 스타일링 (핵심) */
+.risk-gauge {
+    background: linear-gradient(to right, #eee, #ddd, #ccc); /* 배경 그라디언트 */
+    border-radius: 10px;
+    height: 80px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 20px;
+    margin-bottom: 30px;
+    transition: all 0.5s ease-in-out; /* 상태 변화 애니메이션 */
+}
+
+.gauge-visualizer {
+    flex-grow: 1;
+    height: 100%;
+    background: #eee;
+    border-radius: 8px;
+    margin: 0 20px;
+    overflow: hidden;
+    position: relative;
+}
+
+.fill {
+    /* 초기 width는 JS에서 제어 */
+    height: 100%;
+    background: var(--color-success); /* 기본 색상 (초기) */
+    width: 0%;
+    transition: width 1s ease-out, background-color 0.5s; /* 부드러운 변화 필수 */
+}
+
+/* 레벨별 상태 정의 */
+.level-0 .fill { background-color: var(--color-success); }
+.level-1 .fill { background-color: orange; }
+.level-2 .fill { background-color: yellowgreen; }
+.level-3 .fill { background-color: #ff8c00; }
+/* Level 4 이상은 경고 빨강 */
+.level-4, .level-5 { 
+    background: linear-gradient(to right, var(--color-loss-warning), red); /* 더 강한 경고 */
+}
+
+.level-text {
+    font-weight: 600;
+}
+
+/* 버튼 스타일링 (Apple-style 준수) */
+.action-button {
+    background-color: #1D1D1F; /* Deep Charcoal */
+    color: white;
+    padding: 14px 30px;
+    border: none;
+    border-radius: 12px; /* Squircles 적용 */
+    font-size: 1rem;
+    cursor: pointer;
+    margin-right: 20px;
+    transition: background-color 0.2s, transform 0.1s;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+}
+
+.action-button:hover {
+    background-color: #333;
+    transform: translateY(-2px);
+}
+
+/* 글리치 효과 (CSS로 구현) */
+@keyframes glitch {
+    0% { transform: translate(0); }
+    20% { transform: translate(-2px, 2px); opacity: 0.8; }
+    40% { transform: translate(-2px, -2px); opacity: 1; }
+    60% { transform: translate(2px, 2px); opacity: 0.9; }
+    80% { transform: translate(2px, -2px); opacity: 0.7; }
+    100% { transform: translate(0); }
+}
+
+/* 경고 상태일 때 전체 컴포넌트에 글리치 클래스 추가 */
+.glitch-active .fill, .glitch-active h1 {
+    animation: glitch 0.3s infinite steps(1);
+    text-shadow: -2px 2px #CC3333;
+}
+
+/* 디버거 노트 스타일링 */
+.developer-notes {
+    margin-top: 60px;
+    padding: 20px;
+    background-color: #f1f1f1;
+    border-left: 5px solid var(--color-loss-warning);
+}
+
+.flag-warning {
+    display: block;
+    margin-top: 10px;
+    padding: 8px;
+    background-color: #feebeb;
+    border: 1px dashed var(--color-loss-warning);
+    font-weight: 600;
+}

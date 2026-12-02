@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>고고플랙스 리스크 게이지 프로토타입</title>
+    <link rel="stylesheet" href="style.css">
+    <!-- Inter 폰트 사용 원칙 준수 -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet">
+</head>
+<body>
+
+    <div class="container">
+        <h1>🚨 당신의 데이터 리스크 점수 분석</h1>
+        <p class="subheading">지금 이 순간에도, 당신은 알지 못하는 위협에 노출되어 있습니다.</p>
+
+        <!-- 리스크 게이지 컴포넌트 -->
+        <div id="risk-gauge" class="risk-gauge level-0">
+            <div class="gauge-visualizer">
+                <div class="fill" style="width: 0%;"></div>
+            </div>
+            <p class="level-text">Level 0: 안전</p>
+        </div>
+
+        <!-- 현재 점수와 위험도 표시 -->
+        <div class="score-display">
+            <span id="risk-score" class="score-value">$0.00</span>
+            <span class="unit"> (예상 비용)</span>
+        </div>
+
+        <!-- 사용자 인터랙션 영역: 위기감 증폭 유도 -->
+        <div class="interaction-section">
+            <h2>다음 질문에 답하시겠습니까?</h2>
+            <p>당신의 사소한 무지함이 곧 '손실'입니다. 아래 버튼을 클릭하며 리스크 점수를 상승시키세요.</p>
+
+            <button id="q1-btn" class="action-button">Q1: 비밀번호를 재사용하십니까? (클릭)</button>
+            <button id="q2-btn" class="action-button">Q2: 데이터를 백업하지 않으셨습니까? (클릭)</button>
+            <button id="q3-btn" class="action-button">Q3: 법률 문서를 읽어보지 않으셨습니까? (클릭)</button>
+        </div>
+
+        <!-- 기술적 주석 영역 -->
+        <div class="developer-notes">
+            <h3>[Dev Notes]</h3>
+            <p>💡 <strong>Warning Trigger Point:</strong> 이 컴포넌트는 사용자가 '위험'에 직면하는 순간(Loss Aversion Peak)을 포착해야 합니다. 모든 API 호출은 이 게이지의 점수를 기준으로 필터링되어야 합니다.</p>
+            <p class="flag-warning">⚠️ <strong>[기술 주석]</strong>: 실제 운영 시, 버튼 클릭과 동시에 백그라운드에서 `audio_trigger(soundType='glitch')` 함수가 호출되도록 구현해야 함. (경고음 트리거 지점)</p>
+        </div>
+
+    </div>
+
+    <script src="script.js"></script>
+</body>
+</html>
