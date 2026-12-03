@@ -1,1 +1,0 @@
-feat(funnel): Implement core risk calculation API prototype v1.0\n\nAdded FastAPI endpoint for POST /calculate_risk.\n\n- Defined input schema (user content, provenance score, usage count).\n- Implemented mock scoring logic based on weighted factors (Loss Aversion focus).\n- Created unit tests to validate high/low risk scenarios.
