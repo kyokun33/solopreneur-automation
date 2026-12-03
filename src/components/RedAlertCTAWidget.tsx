@@ -1,109 +1,110 @@
-import React from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 
-// 🚨 TypeScript Interface 정의: 모든 상태 변화를 타입으로 강제하여 안정성 확보
-interface RedAlertState {
-  riskLevel: 'low' | 'medium' | 'high' | 'critical';
-  lossScore: number; // 현재 계산된 손실 점수 ($)
-  errorMessage?: string; // API 실패 시 표시할 에러 메시지
+// --- Interfaces for Type Safety (Codari Style) ---
+interface RiskLevelProps {
+  level: number; // 0 to 100
 }
 
-// 🎨 스타일 상수 정의 (CSS Variables를 React로 변환하여 관리)
-const getStyles = (level: RedAlertState['riskLevel']) => {
-  switch (level) {
-    case 'critical':
-      return { color: '#FF0000', bg: '#FFDDDD', text: '#8B0000' }; // 공포 극대화 레드
-    case 'high':
-      return { color: '#CC3333', bg: '#FFEEEE', text: '#A02020' }; // 경고 레벨
-    case 'medium':
-      return { color: '#FFA500', bg: '#FFFFE0', text: '#8B4513' }; // 주의 레벨 (오렌지)
-    case 'low':
-    default:
-      return { color: '#6A5ACD', bg: '#F5F5F7', text: '#483D8B' }; // 일반 정보성 파랑/보라
-  }
-};
+interface WidgetProps {
+  isVisible: boolean; // Controls forced visibility by API/State
+  riskLevel: number | null; // Current calculated risk percentage
+  onClickAction: (riskScore: number) => void; // Callback for Funnel entry
+}
 
 /**
- * @description Red Alert CTA 위젯 컴포넌트. 
- * 리스크 레벨과 손실 점수에 따라 동적으로 UI/UX를 변화시키고 Funnel 진입을 유도합니다.
- * [근거: Designer 스펙 v1.0, 지난 의사결정 로그]
+ * RedAlertCTAWidget Component: Anti-Loss Funnel Core Widget.
+ * - Mobile-First 및 반응형 디자인 준수.
+ * - 위험 레벨에 따라 동적 스타일링 및 애니메이션 적용.
  */
-const RedAlertCTAWidget: React.FC<RedAlertState> = ({ 
+const RedAlertCTAWidget: React.FC<WidgetProps> = ({ 
+  isVisible, 
   riskLevel, 
-  lossScore, 
-  errorMessage 
+  onClickAction 
 }) => {
-  const styles = getStyles(riskLevel);
 
-  // 🐛 에러 상태 처리 (가드)
-  if (errorMessage) {
-    return (
-      <div style={{ border: `2px solid ${styles.color}`, padding: '20px', borderRadius: '12px', backgroundColor: styles.bg }}>
-        <h3 style={{ color: styles.text }}>🚨 시스템 오류 발생 🚨</h3>
-        <p style={{ color: styles.text, fontWeight: 'bold' }}>{errorMessage}</p>
-        <p className="developer-note">개발팀에서 API 모듈을 확인해주세요.</p> {/* 개발자 참고용 */}
-      </div>
-    );
+  // [Self-Correction]: Risk Level이 없거나 가시성이 꺼지면 아무것도 하지 않도록 안전장치 마련.
+  if (!isVisible || riskLevel === null) {
+    return null;
   }
 
-  // 📈 리스크 레벨에 따른 카피라이팅 동적 변경 (Anti-Loss Hook)
-  const getHeadline = () => {
-    switch (riskLevel) {
-      case 'critical': return "🔴 긴급 경고: 당신의 법적 책임은 예상보다 훨씬 높습니다.";
-      case 'high': return "⚠️ 주의! 데이터 누락으로 인한 리스크가 감지되었습니다. 즉시 확인하세요.";
-      case 'medium': return "💡 점검 필요: 몇 가지 놓치기 쉬운 부분이 있습니다.";
-      default: return "✅ 분석 완료: 기본적인 리스크는 낮으나, 완벽을 추구해야 합니다.";
+  const currentRisk = riskLevel; // Assume this is a percentage (0-100)
+
+  // [Logic]: 위험 레벨에 따른 동적 스타일링 및 애니메이션 제어
+  const getDynamicStyle = useCallback(() => {
+    let colorClass: string;
+    let fontSizeMultiplier: number;
+    let pulseIntensity: number; // 0 to 1 for animation scale/opacity
+
+    if (currentRisk > 85) {
+      // Critical Alert Zone: 강한 공포 유발
+      colorClass = 'bg-[#CC3333] shadow-red-700/70';
+      fontSizeMultiplier = 1.2; // 더 크게, 압박감을 주기 위해
+      pulseIntensity = 1.5; // 가장 강력하게 깜빡임
+    } else if (currentRisk > 60) {
+      // Warning Zone: 경고 및 주의 환기
+      colorClass = 'bg-[#FF8C00] shadow-orange-700/70';
+      fontSizeMultiplier = 1.1;
+      pulseIntensity = 1.2;
+    } else {
+      // Normal/Low Risk Zone: CTA를 비활성화하거나 최소한의 경고만 유지 (MVP에서는 일단 강한 위험 레벨에 집중)
+      colorClass = 'bg-gray-700';
+      fontSizeMultiplier = 1.0;
+      pulseIntensity = 1.0;
+    }
+
+    return { colorClass, fontSizeMultiplier, pulseIntensity };
+  }, [currentRisk]);
+
+
+  const dynamicStyle = getDynamicStyle();
+
+  // [Effect]: 위험 레벨 변화에 따른 애니메이션 클래스 적용 (실제 CSS/Tailwind에서 구현)
+  const containerClasses = `
+    p-6 md:p-10 transition-all duration-300 ease-in-out transform 
+    ${dynamicStyle.colorClass} text-white rounded-xl shadow-2xl 
+    flex flex-col items-center justify-center space-y-4 
+    animate-[pulse_1s_infinite]`; // 기본 애니메이션
+
+  // [Effect]: 동적으로 글자 크기 조절 (Tailwind의 text-XX 클래스 조정 필요)
+  const headlineClasses = `text-3xl sm:text-5xl lg:text-6xl font-extrabold tracking-tight ${dynamicStyle.fontSizeMultiplier > 1 ? 'scale-[1.02]' : ''}`;
+
+  // [Handler]: CTA 클릭 시 Funnel 진입 로직 실행
+  const handleCTA = () => {
+    if (onClickAction) {
+      onClickAction(currentRisk); // 리스크 점수를 함께 전달하여 후속 페이지에 활용
     }
   };
 
-  // 💰 CTA 버튼 카피 변경 (이득 기반 행동 유도)
-  const getCtaText = () => {
-    switch (riskLevel) {
-      case 'critical': return "🚨 법적 책임 점수 즉시 진단하기 ($99-$149)";
-      case 'high': return "✅ 무료 리스크 프로파일링 시작하기";
-      case 'medium': return "📘 추가 설명서 다운로드 및 점검받기";
-      default: return "📈 내 예상 손실 비용 계산해보기 (무료 진단)";
-    }
-  };
 
   return (
     <div 
-      style={{ 
-        border: `2px solid ${styles.color}`, 
-        padding: '30px', 
-        borderRadius: '16px', 
-        backgroundColor: styles.bg, 
-        boxShadow: `0 4px 15px rgba(0,0,0,0.1)` 
-      }}
+      className={containerClasses} 
+      style={{ transform: `scale(${dynamicStyle.pulseIntensity})` }}
     >
-      <h2 style={{ color: styles.text }}>{getHeadline()}</h2>
+      {/* Headline: 가장 큰 공포 메시지를 전달하는 부분 */}
+      <h1 className={`${headlineClasses}`}>
+        ⚠️ 즉시 점검 필요! 당신의 예상 리스크는 {currentRisk}%입니다.
+      </h1>
 
-      <div className="loss-counter-container" style={{ margin: '20px 0', textAlign: 'center' }}>
-        {/* Loss Value - 카운트업 로직은 이 컴포넌트를 사용하는 부모 컴포넌트(Hook)에서 처리되어야 합니다. */}
-        <span 
-          id="riskScore" 
-          style={{ fontSize: '3rem', color: styles.color, display: 'block' }}
-        >
-          ${lossScore.toFixed(2)}
-        </span>
-        <p style={{ color: styles.text + '80', marginTop: '5px' }}>[시간 손실분] + [법적 책임 리스크]</p>
-      </div>
+      {/* Subtext: 불안감을 고조시키는 설명 텍스트 */}
+      <p className="max-w-xl text-center text-lg sm:text-xl">
+        이 수치는 사소한 오해에서 비롯된 **법적 손실 공포**를 시각화한 것입니다. 방심은 곧 책임입니다. [근거: 지난 의사결정 로그]
+      </p>
 
-      {/* CTA 버튼 - Funnel 진입 유도 */}
+      {/* CTA Button: Funnel 진입을 강제하는 핵심 버튼 */}
       <button 
-        className="cta-primary-btn" 
-        style={{ 
-          backgroundColor: styles.color, 
-          color: 'white', 
-          padding: '16px 40px', 
-          border: 'none', 
-          borderRadius: '12px', 
-          cursor: 'pointer',
-          fontWeight: '700'
-        }}
-        onClick={() => alert('CTA 클릭! Funnel 진입을 위한 API 호출 로직 실행 필요.')}
+        onClick={handleCTA} 
+        className="w-full py-4 px-8 text-xl font-bold uppercase tracking-wider 
+                   bg-white text-[#CC3333] rounded-lg shadow-inner hover:bg-gray-100 transition duration-200"
       >
-        {getCtaText()}
+        내 리스크 점수 확인 및 법적 방어책 보기 (클릭)
       </button>
+
+      {/* Hidden API Test Area Placeholder */}
+      <div className="hidden">
+          {/* 이 영역은 비디오 플레이어의 특정 시점(75-85%)에서 강제로 마운트되어야 함. */}
+          {/* 실제 구현 시, useVideoPlaybackMonitor 훅이 detectWindow()를 호출하여 isVisible=true를 설정해야 합니다. */}
+      </div>
     </div>
   );
 };
