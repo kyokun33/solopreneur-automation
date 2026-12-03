@@ -1,0 +1,77 @@
+/* -- Global Variables & Fonts -- */
+:root {
+    --color-primary-text: #1D1D1F; /* Deep Charcoal - [근거: Self-RAG] */
+    --color-background: #FFFFFF; /* Pure White - [근거: Self-RAG] */
+    --color-danger-red: #CC3333; /* Warning Red - [근거: 지난 의사결정 로그] */
+    --color-accent-blue: #0066CC; /* Tech Blue - [근거: Self-RAG] */
+}
+
+/* -- Component: The Risk Simulator Widget -- */
+.risk-simulator {
+    max-width: 800px;
+    margin: 4rem auto;
+    padding: 3rem;
+    background: linear-gradient(160deg, #FFFFFF, #F5F5F7); /* Light Gray/White gradient */
+    border: 1px solid rgba(204, 51, 51, 0.1); /* 은은한 경계선으로 긴장감 부여 */
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.08); /* 부드러운 그림자 - [근거: Apple-style] */
+}
+
+/* Input Styling (애플 스타일) */
+.input-group label { display: block; font-weight: 600; color: var(--color-primary-text); margin-bottom: 8px; }
+.input-group textarea, .input-group select { width: 100%; padding: 12px; border: 1px solid #D5D5D5; border-radius: 10px; font-family: 'Inter', sans-serif; transition: all 0.3s ease-in-out; }
+/* Focus 상태에서 강조 */
+.input-group textarea:focus, .input-group select:focus { border-color: var(--color-accent-blue); box-shadow: 0 0 0 2px rgba(0, 102, 204, 0.2); outline: none; }
+
+/* CTA Button Styling */
+.btn-run-audit {
+    background-color: var(--color-accent-blue);
+    color: white;
+    padding: 15px 30px;
+    border: none;
+    cursor: pointer;
+    font-size: 18px;
+    font-weight: bold;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    border-radius: 50px; /* Squircles */
+    transition: all 0.3s ease-in-out;
+}
+.btn-run-audit:hover {
+    background-color: #004d99; /* Darker blue on hover */
+    transform: translateY(-2px); /* 미세한 물리 효과 */
+}
+
+/* Output State Styling (불안감 증폭) */
+.output-card {
+    padding: 30px;
+    margin-top: 30px;
+    border-radius: 15px;
+    text-align: center;
+    animation: fadeInUp 0.8s ease-out; /* 애니메이션 적용 */
+}
+
+/* Free Tier Warning (기본 진단 결과) */
+.warning-free {
+    background-color: #FFFBEB; /* Off-white, 경고 느낌의 배경 */
+    border: 2px dashed var(--color-danger-red);
+    color: var(--color-primary-text);
+}
+
+/* Premium Trigger (가장 강력한 Warning) */
+.trigger-premium {
+    background-color: #FFEDED; /* 아주 연한 빨간색 배경 */
+    border: 3px solid var(--color-danger-red);
+    padding: 40px;
+    margin-top: 30px;
+    text-align: center;
+}
+.trigger-premium h2 {
+    color: var(--color-danger-red);
+    font-size: 3rem; /* 가장 큰 크기로 시선 강탈 */
+    margin-bottom: 15px;
+}
+
+@keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
