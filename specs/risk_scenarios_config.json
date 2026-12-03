@@ -1,0 +1,66 @@
+{
+  "companyName": "고고플랙스",
+  "modelVersion": "V1.0_CEO_Directive",
+  "lossFormula": "Loss = Time * Value",
+  "scenarios": [
+    {
+      "id": 1,
+      "name": "미검증 데이터 리스크 (Verification Failure)",
+      "severityLevel": "WARNING",
+      "description": "AI 생성 콘텐츠의 출처/사실관계 검토 부재로 인한 평판 손상.",
+      "triggerCondition": {
+        "variableName": "Unverified_Data_Count",
+        "thresholdValue": 1,
+        "unit": "instance"
+      },
+      "variables": [
+        {"name": "C_hour", "description": "시간당 노동력 가치 (오류 수정)", "valueType": "Float", "default": 50.0}
+      ],
+      "lossWeighting": {
+        "formula": "(Unverified_Data_Count * C_hour) + Base_Reputation_Loss",
+        "impact": "사용자에게 '사소하지만 누적적인 불편함'을 느끼게 하여 경량 솔루션 구매 유도."
+      }
+    },
+    {
+      "id": 2,
+      "name": "규제 위반 리스크 (Compliance Breach)",
+      "severityLevel": "CRITICAL",
+      "description": "PII 또는 기밀정보의 무단 공개로 인한 규제 및 법적 문제 발생.",
+      "triggerCondition": {
+        "variableName": "Sensitive_Data_Type_Count",
+        "thresholdValue": 3,
+        "unit": "type"
+      },
+      "variables": [
+        {"name": "C_legal_invest", "description": "초기 법률 조사 및 대응 비용 (최소)", "valueType": "Integer", "default": 5000}
+      ],
+      "lossWeighting": {
+        "formula": "(Sensitive_Data_Type_Count * C_legal_invest) + (V_day * Days_Suspended)",
+        "impact": "사용자에게 '즉각적이고 큰 금전적 손실'을 인지시켜 중급 솔루션 구매 유도."
+      }
+    },
+    {
+      "id": 3,
+      "name": "법적 책임 리스크 (Legal Liability)",
+      "severityLevel": "CATASTROPHE",
+      "description": "저작권 침해 또는 명예훼손 등 사업 전체를 위협하는 법적 문제 발생.",
+      "triggerCondition": {
+        "variableName": "Major_Violation_Type_Count",
+        "thresholdValue": 2,
+        "unit": "type"
+      },
+      "variables": [
+        {"name": "C_lawsuit", "description": "최소 소송 방어 비용 (변호사 선임)", "valueType": "Integer", "default": 50000}
+      ],
+      "lossWeighting": {
+        "formula": "(Major_Violation_Type_Count * C_lawsuit) + A_settle",
+        "impact": "사용자에게 '사업 지속 가능성' 자체를 위협하여 최고가 엔터프라이즈 솔루션 구매 유도."
+      }
+    }
+  ],
+  "actionPlan": {
+    "priority": 1,
+    "goal": "위험 점수(Risk Score) 계산 API 구현을 위한 기초 데이터 제공.",
+    "nextStep": "개발팀과 협의하여 JSON 스키마 기반으로 RiskGauge 컴포넌트 백엔드 로직 개발 시작."
+  }
+}
