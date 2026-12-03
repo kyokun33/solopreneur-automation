@@ -1,0 +1,1 @@
+# Red Alert CTA Widget: 최종 컴포넌트 명세 (Component Spec v4.0) ... [위 내용 전체]
